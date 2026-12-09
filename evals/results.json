@@ -1,0 +1,842 @@
+{
+ "run_at": "2026-12-09T12:52:30+00:00",
+ "model": "gemini-3.5-flash-lite (fallback gpt-4.1-mini)",
+ "summary": {
+  "documents": 12,
+  "extraction_accuracy": 1.0,
+  "fields_correct": 84,
+  "fields_total": 84,
+  "evidence_match_rate": 1.0,
+  "evidence_checked": 129,
+  "shortfall_agreement": 1.0,
+  "shortfall_documents": 12
+ },
+ "cases": [
+  {
+   "id": "kr_clean",
+   "label": "20 h/week at the 2026 floor, holiday allowance paid",
+   "country": "KR",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 0,
+   "checked": 13,
+   "demoted_items": [],
+   "model_total": 0,
+   "truth_total": 0,
+   "agreement": true,
+   "ms": 2076,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 10320,
+     "paid": 10320.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 897840,
+     "paid": 897840.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "ok",
+     "expected": 179362,
+     "paid": 179362.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "ok",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "night",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 983202.0,
+     "paid": 983202.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "kr_underpaid",
+   "label": "10,000 KRW/h, zero weekly holiday pay, short premiums",
+   "country": "KR",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 0,
+   "checked": 13,
+   "demoted_items": [],
+   "model_total": 265162.0,
+   "truth_total": 265162.0,
+   "agreement": true,
+   "ms": 9697,
+   "model": {
+    "provider": "openai",
+    "model": "gpt-4.1-mini"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "shortfall",
+     "expected": 10320,
+     "paid": 10000.0,
+     "shortfall": 39680.0
+    },
+    {
+     "id": "base_pay",
+     "status": "shortfall",
+     "expected": 1114560,
+     "paid": 1080000.0,
+     "shortfall": 34560.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "shortfall",
+     "expected": 224202,
+     "paid": 0.0,
+     "shortfall": 224202.0
+    },
+    {
+     "id": "overtime",
+     "status": "shortfall",
+     "expected": 185760,
+     "paid": 180000.0,
+     "shortfall": 5760.0
+    },
+    {
+     "id": "night",
+     "status": "shortfall",
+     "expected": 20640,
+     "paid": 20000.0,
+     "shortfall": 640.0
+    },
+    {
+     "id": "holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 1143000.0,
+     "paid": 1143000.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "kr_parttime",
+   "label": "12 contracted hours: no holiday allowance accrues",
+   "country": "KR",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 0,
+   "checked": 12,
+   "demoted_items": [],
+   "model_total": 0,
+   "truth_total": 0,
+   "agreement": true,
+   "ms": 1694,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 10320,
+     "paid": 12000.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 624000,
+     "paid": 624000.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "ok",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "night",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 583000.0,
+     "paid": 583000.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "kr_premiums_ok",
+   "label": "Night and overtime premiums paid correctly",
+   "country": "KR",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 0,
+   "checked": 12,
+   "demoted_items": [],
+   "model_total": 0,
+   "truth_total": 0,
+   "agreement": true,
+   "ms": 1821,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 10320,
+     "paid": 11000.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 1430000,
+     "paid": 1430000.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "ok",
+     "expected": 286770,
+     "paid": 286770.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "ok",
+     "expected": 132000,
+     "paid": 132000.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "night",
+     "status": "ok",
+     "expected": 33000,
+     "paid": 33000.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "deductions",
+     "status": "warn",
+     "expected": 1731770.0,
+     "paid": 1749770.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "kr_ot_missing",
+   "label": "Overtime worked, no overtime premium paid",
+   "country": "KR",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 0,
+   "checked": 12,
+   "demoted_items": [],
+   "model_total": 157500.0,
+   "truth_total": 157500.0,
+   "agreement": true,
+   "ms": 1905,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 10320,
+     "paid": 10500.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 913500,
+     "paid": 913500.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "ok",
+     "expected": 182490,
+     "paid": 182490.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "shortfall",
+     "expected": 157500,
+     "paid": 0.0,
+     "shortfall": 157500.0
+    },
+    {
+     "id": "night",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 1000990.0,
+     "paid": 1000990.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "kr_small_business",
+   "label": "Fewer than 5 staff: no statutory premium",
+   "country": "KR",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 0,
+   "checked": 12,
+   "demoted_items": [],
+   "model_total": 0,
+   "truth_total": 0,
+   "agreement": true,
+   "ms": 1886,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 10320,
+     "paid": 10400.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 904800,
+     "paid": 904800.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "ok",
+     "expected": 180752,
+     "paid": 180752.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "not_applicable",
+     "expected": 104000,
+     "paid": 104000.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "night",
+     "status": "not_applicable",
+     "expected": 0.0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "holiday",
+     "status": "not_applicable",
+     "expected": 0.0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 1099552.0,
+     "paid": 1099552.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "kr_probation",
+   "label": "Probation at 90% of the floor",
+   "country": "KR",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 0,
+   "checked": 12,
+   "demoted_items": [],
+   "model_total": 0,
+   "truth_total": 0,
+   "agreement": true,
+   "ms": 1771,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 9288,
+     "paid": 9288.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 808056,
+     "paid": 808056.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "ok",
+     "expected": 161425,
+     "paid": 161425.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "ok",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "night",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 889481.0,
+     "paid": 889481.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "kr_holiday_8plus",
+   "label": "10 holiday hours: 8 at 50%, 2 at 100%",
+   "country": "KR",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 0,
+   "checked": 12,
+   "demoted_items": [],
+   "model_total": 61920.0,
+   "truth_total": 61920.0,
+   "agreement": true,
+   "ms": 1437,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 10320,
+     "paid": 10320.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 897840,
+     "paid": 897840.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "ok",
+     "expected": 179362,
+     "paid": 179362.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "ok",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "night",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "holiday",
+     "status": "shortfall",
+     "expected": 61920,
+     "paid": 0.0,
+     "shortfall": 61920.0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 977202.0,
+     "paid": 977202.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "us_underpaid",
+   "label": "10 hours over 40 paid at half-time",
+   "country": "US",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 3,
+   "checked": 8,
+   "demoted_items": [],
+   "model_total": 120.0,
+   "truth_total": 120.0,
+   "agreement": true,
+   "ms": 1632,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 7.25,
+     "paid": 12.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 480.0,
+     "paid": 480.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "shortfall",
+     "expected": 180.0,
+     "paid": 60.0,
+     "shortfall": 120.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0,
+     "shortfall": 0
+    },
+    {
+     "id": "night",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0,
+     "shortfall": 0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 468.0,
+     "paid": 468.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "us_clean",
+   "label": "Straight 40-hour week above the federal floor",
+   "country": "US",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 3,
+   "checked": 8,
+   "demoted_items": [],
+   "model_total": 0.0,
+   "truth_total": 0.0,
+   "agreement": true,
+   "ms": 1164,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 7.25,
+     "paid": 15.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 600.0,
+     "paid": 600.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "not_applicable",
+     "expected": 0.0,
+     "paid": 0.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0,
+     "shortfall": 0
+    },
+    {
+     "id": "night",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0,
+     "shortfall": 0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 534.0,
+     "paid": 534.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "us_ot_ok",
+   "label": "45 hours, overtime paid at 1.5x",
+   "country": "US",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 3,
+   "checked": 8,
+   "demoted_items": [],
+   "model_total": 0.0,
+   "truth_total": 0.0,
+   "agreement": true,
+   "ms": 1463,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 7.25,
+     "paid": 18.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 720.0,
+     "paid": 720.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "ok",
+     "expected": 135.0,
+     "paid": 135.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0,
+     "shortfall": 0
+    },
+    {
+     "id": "night",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0,
+     "shortfall": 0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 753.0,
+     "paid": 753.0,
+     "shortfall": 0.0
+    }
+   ]
+  },
+  {
+   "id": "us_ot_missing",
+   "label": "50 hours at 8.00 with no overtime premium",
+   "country": "US",
+   "fields_correct": 7,
+   "fields_total": 7,
+   "demoted": 0,
+   "absent": 3,
+   "checked": 7,
+   "demoted_items": [],
+   "model_total": 120.0,
+   "truth_total": 120.0,
+   "agreement": true,
+   "ms": 1338,
+   "model": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+   },
+   "missed_fields": [],
+   "findings": [
+    {
+     "id": "min_wage",
+     "status": "ok",
+     "expected": 7.25,
+     "paid": 8.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "base_pay",
+     "status": "ok",
+     "expected": 320.0,
+     "paid": 320.0,
+     "shortfall": 0.0
+    },
+    {
+     "id": "overtime",
+     "status": "shortfall",
+     "expected": 120.0,
+     "paid": 0.0,
+     "shortfall": 120.0
+    },
+    {
+     "id": "weekly_holiday",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0,
+     "shortfall": 0
+    },
+    {
+     "id": "night",
+     "status": "not_applicable",
+     "expected": 0,
+     "paid": 0,
+     "shortfall": 0
+    },
+    {
+     "id": "deductions",
+     "status": "ok",
+     "expected": 302.0,
+     "paid": 302.0,
+     "shortfall": 0.0
+    }
+   ]
+  }
+ ],
+ "failures": [],
+ "note": "Synthetic documents generated by evals/build_cases.py. Ground truth is the printed value, not a second model's opinion."
+}

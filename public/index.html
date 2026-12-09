@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PayProof — payslip auditor that recalculates what you are owed</title>
+<meta name="description" content="Paste a payslip. AI reads it, code re-checks it against the minimum wage, weekly holiday allowance and premium rules, and shows the shortfall with the exact lines and clauses." />
+<link rel="stylesheet" href="/styles.css?v=2" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2334d399'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' stroke='%23071018' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#34d399"/><path d="M9 16.5l4.5 4.5L23 11" stroke="#071018" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <span>PayProof</span>
+    <span class="brand-sub">급여명세서 감사관</span>
+  </a>
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#redteam">Red team</a>
+    <a href="#tests">Tests</a>
+    <a href="#limits">Limits</a>
+    <a id="gh-link" class="btn ghost small" href="#" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="pill">H1 AI OpenBuild · student submission · synthetic data only</div>
+    <h1>Paste a payslip.<br><span class="grad">Get the legal shortfall you are owed.</span></h1>
+    <p class="lede">
+      AI reads the document. Deterministic code re-calculates it against the 2026 Korean minimum wage,
+      the weekly holiday allowance and the premium rules — or the US FLSA floor.
+      Every number keeps the payslip line it came from and the clause it rests on.
+    </p>
+    <p class="lede ko">AI는 읽고, 코드가 다시 계산합니다. 부족분은 명세서의 그 줄과 근거 법 조항에 붙여 보여 줍니다.</p>
+    <div class="stats">
+      <div><strong id="stat-fields">84/84</strong><span>fields read correctly</span></div>
+      <div><strong id="stat-evidence">100%</strong><span>quotes matched to a line</span></div>
+      <div><strong id="stat-verdict">12/12</strong><span>shortfall verdicts agreed</span></div>
+      <div><strong id="stat-tests">—</strong><span>unit checks in this build</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="input-card">
+    <div class="card-head">
+      <div>
+        <h2>1 · Read the payslip <span class="ko">명세서 읽기</span></h2>
+        <p class="muted">Text, a photo, or a one-click sample. Nothing is calculated until you confirm the table.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Country rules">
+        <button class="seg-btn active" data-country="KR">Korea 2026</button>
+        <button class="seg-btn" data-country="US">US · FLSA</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="sample">Samples <span class="ko">샘플</span></button>
+      <button class="tab" data-tab="text">Paste text <span class="ko">붙여넣기</span></button>
+      <button class="tab" data-tab="photo">Photo <span class="ko">사진</span></button>
+    </div>
+
+    <div class="panel active" data-panel="sample">
+      <div class="samples" id="sample-list">
+        <div class="skeleton">loading samples…</div>
+      </div>
+      <button class="btn ghost small" id="photo-sample-btn">Photo pipeline · try a sample image</button>
+    </div>
+
+    <div class="panel" data-panel="text">
+      <textarea id="text-input" rows="12" spellcheck="false"
+        placeholder="Paste the payslip text, one line per row. Line numbers are added automatically.&#10;&#10;예: 2026년 8월 급여명세서 / 시급: 10,000원 / 주휴수당: 0원 …"></textarea>
+      <div class="row">
+        <span class="muted" id="text-hint">Line numbers are generated for you.</span>
+        <button class="btn" id="extract-text">Read payslip →</button>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="photo">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
+        <span class="drop-icon">🖼️</span>
+        <span><strong>Drop a payslip photo</strong> or click to choose</span>
+        <span class="muted">jpg / png / webp · resized in your browser to 1400px · max ~4MB</span>
+        <img id="preview" alt="" hidden />
+      </label>
+      <div class="row">
+        <span class="muted">Multimodal read: the model transcribes numbered lines, then structures them.</span>
+        <button class="btn" id="extract-image" disabled>Read photo →</button>
+      </div>
+    </div>
+
+    <div class="options" id="kr-options">
+      <label><input type="checkbox" id="opt-five" checked /> 5명 이상 사업장 <span class="muted">(art. 56 premiums apply)</span></label>
+      <label><input type="checkbox" id="opt-probation" /> 수습 3개월 이내 <span class="muted">(90% floor)</span></label>
+      <label><input type="checkbox" id="opt-simple" /> 단순노무 직종 <span class="muted">(no probation discount)</span></label>
+    </div>
+    <div class="status" id="status" hidden></div>
+  </section>
+
+  <section class="card" id="read-card" hidden>
+    <div class="card-head">
+      <div>
+        <h2>2 · Verify before calculating <span class="ko">계산 전 검증</span></h2>
+        <p class="muted">Every value shows the line it came from. If the quote is not on that line, it is demoted and left out.</p>
+      </div>
+      <span class="badge" id="verify-badge">—</span>
+    </div>
+    <div class="split">
+      <div class="transcript-wrap">
+        <h3>Transcript <span class="ko">전사문</span> <span class="muted" id="transcript-meta"></span></h3>
+        <ol class="transcript" id="transcript"></ol>
+      </div>
+      <div class="table-wrap">
+        <h3>Extracted values <span class="ko">추출 값</span> <span class="muted">editable</span></h3>
+        <table class="fields" id="field-table"><tbody></tbody></table>
+        <h3>Pay &amp; deductions</h3>
+        <table class="fields" id="pay-table"><tbody></tbody></table>
+        <div class="row end">
+          <button class="btn" id="confirm-btn">Confirm table &amp; recalculate →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="result-card" hidden>
+    <div class="card-head">
+      <div>
+        <h2>3 · Result <span class="ko">재계산 결과</span></h2>
+        <p class="muted" id="result-sub"></p>
+      </div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <div class="notice">Diagnostic only — not a legal ruling. Statutory shortfalls are judged on total pay ÷ actual hours; this page shows component shortfalls.</div>
+    <div class="findings" id="findings"></div>
+    <div class="letter">
+      <div class="row">
+        <h3>Correction request <span class="ko">정정 요청 문장</span></h3>
+        <div class="row tight">
+          <button class="btn ghost small" id="tone-btn">Tone: polite</button>
+          <button class="btn ghost small" id="polish-btn">Ask AI to polish</button>
+          <button class="btn small" id="copy-btn">Copy</button>
+        </div>
+      </div>
+      <p class="muted small">Numbers in this letter come from the calculation above; an AI rewrite is rejected if it introduces a number that is not in the result.</p>
+      <pre id="letter-body"></pre>
+      <div class="muted small" id="letter-polish"></div>
+    </div>
+    <details class="log">
+      <summary>Audit log <span class="ko">감사 로그</span> <span class="muted">hash-chained, tamper-evident</span></summary>
+      <table class="log-table"><thead><tr><th>#</th><th>actor</th><th>action</th><th>detail</th><th>hash</th></tr></thead><tbody id="log-body"></tbody></table>
+    </details>
+  </section>
+
+  <section class="card" id="redteam">
+    <div class="card-head">
+      <div>
+        <h2>4 · Red team: make the AI lie <span class="ko">할루시네이션 차단 시연</span></h2>
+        <p class="muted">Add four fabricated rows to a verified reading — a line that does not exist, a quote that is not on its line, an amount that is not in its quote, and a row with no evidence at all — and watch the verifier reject all four before any number is calculated.</p>
+      </div>
+      <button class="btn danger" id="redteam-btn" disabled>Inject 4 faults →</button>
+    </div>
+    <div id="redteam-out"></div>
+  </section>
+
+  <section class="card" id="tests">
+    <div class="card-head">
+      <div>
+        <h2>5 · Tests <span class="ko">테스트</span></h2>
+        <p class="muted">The rule engine, the verifier and the evaluation set, run live on this deployment.</p>
+      </div>
+      <button class="btn" id="test-btn">Run built-in suite →</button>
+    </div>
+    <div id="test-out"></div>
+  </section>
+
+  <section class="card prose" id="how">
+    <h2>How it works <span class="ko">동작 방식</span></h2>
+    <div class="cols">
+      <div>
+        <h3>What the model does</h3>
+        <ul>
+          <li>Transcribes a photo into numbered lines.</li>
+          <li>Structures values (rate, hours, pay items, deductions) with a line number and a verbatim quote.</li>
+          <li>Optionally rephrases the correction letter.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What the code does</h3>
+        <ul>
+          <li>Checks every quote against the numbered transcript and demotes what does not match.</li>
+          <li>Re-calculates pay with statutory rules — no model output is used as an amount.</li>
+          <li>Writes the shortfall per component with the line and the clause, and logs every step in a hash chain.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted">Prior art: <a href="https://devpost.com/software/k-notice" target="_blank" rel="noopener">K-Notice</a> (2026) turns Korean notices into checklists with source quotes. PayProof shares the evidence principle but does what a notice tool cannot: it re-computes wages and names the shortfall amount.</p>
+  </section>
+
+  <section class="card prose" id="limits">
+    <h2>Limits and what we measured <span class="ko">한계와 측정</span></h2>
+    <ul>
+      <li><strong>Proof of the transcription, not the photo.</strong> Quotes are checked against the transcript shown on screen; a misread digit is only caught by your eyes at step 2.</li>
+      <li><strong>Label mapping is a real failure.</strong> One evaluation run attached a pay item to the wrong label while the quote still matched — the total moved by exactly the weekly-holiday allowance. The table you confirm is the defence.</li>
+      <li><strong>Scope.</strong> Probation, fewer-than-5-employees and holiday tiers are covered for Korea; US mode is federal FLSA only, with no state or local floor.</li>
+      <li><strong>Not legal advice.</strong> Contribution rates, severance and comprehensive-wage agreements are out of scope.</li>
+    </ul>
+    <div id="limits-eval" class="muted small"></div>
+  </section>
+</main>
+
+<footer>
+  <span>PayProof · built for H1 AI OpenBuild by Nayeon An (solo, student).</span>
+  <span class="muted">Synthetic payslips only. No real employee data. Model output is verified before it is used.</span>
+</footer>
+
+<script src="/app.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,1279 @@
+{
+ "cases": [
+  {
+   "id": "kr_clean",
+   "label": "20 h/week at the 2026 floor, holiday allowance paid",
+   "note": "no shortfall expected",
+   "country": "KR",
+   "transcript": [
+    "2026년 8월 급여명세서",
+    "사업장: 한강카페 (상시근로자 7명)",
+    "성명: 이서준",
+    "근무기간: 2026-08-01 ~ 2026-08-30",
+    "[근로시간]",
+    "소정근로시간: 주 20시간 (월 87시간)",
+    "연장근로: 0시간",
+    "야간근로: 0시간",
+    "휴일근로: 0시간",
+    "[임금]",
+    "시급: 10,320원",
+    "기본급: 897,840원",
+    "연장근로수당: 0원",
+    "야간근로수당: 0원",
+    "주휴수당: 179,362원",
+    "[공제]",
+    "4대보험: 82,000원",
+    "소득세: 12,000원",
+    "공제합계: 94,000원",
+    "실수령액: 983,202원"
+   ],
+   "truth": {
+    "country": "KR",
+    "period": {
+     "year": 2026,
+     "month": 8
+    },
+    "employer": {
+     "name": "한강카페",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 10320,
+      "line": 11,
+      "quote": "시급: 10,320원"
+     },
+     "base_hours": {
+      "value": 87,
+      "line": 6,
+      "quote": "소정근로시간: 주 20시간 (월 87시간)"
+     },
+     "weekly_hours": {
+      "value": 20,
+      "line": 6,
+      "quote": "소정근로시간: 주 20시간 (월 87시간)"
+     },
+     "overtime_hours": {
+      "value": 0,
+      "line": 7,
+      "quote": "연장근로: 0시간"
+     },
+     "night_hours": {
+      "value": 0,
+      "line": 8,
+      "quote": "야간근로: 0시간"
+     },
+     "holiday_hours": {
+      "value": 0,
+      "line": 9,
+      "quote": "휴일근로: 0시간"
+     }
+    },
+    "pay": [
+     {
+      "label": "기본급",
+      "amount": 897840,
+      "line": 12,
+      "quote": "기본급: 897,840원"
+     },
+     {
+      "label": "연장근로수당",
+      "amount": 0,
+      "line": 13,
+      "quote": "연장근로수당: 0원"
+     },
+     {
+      "label": "야간근로수당",
+      "amount": 0,
+      "line": 14,
+      "quote": "야간근로수당: 0원"
+     },
+     {
+      "label": "주휴수당",
+      "amount": 179362,
+      "line": 15,
+      "quote": "주휴수당: 179,362원"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "4대보험",
+      "amount": 82000,
+      "line": 17,
+      "quote": "4대보험: 82,000원"
+     },
+     {
+      "label": "소득세",
+      "amount": 12000,
+      "line": 18,
+      "quote": "소득세: 12,000원"
+     }
+    ],
+    "net_pay": {
+     "value": 983202,
+     "line": 20,
+     "quote": "실수령액: 983,202원"
+    }
+   },
+   "expected_total": 0,
+   "currency": "KRW",
+   "options": {},
+   "truth_demoted": 0
+  },
+  {
+   "id": "kr_underpaid",
+   "label": "10,000 KRW/h, zero weekly holiday pay, short premiums",
+   "note": "under the floor, holiday allowance missing",
+   "country": "KR",
+   "transcript": [
+    "2026년 8월 급여명세서",
+    "사업장: 달빛편의점 (상시근로자 6명)",
+    "성명: 이서준",
+    "근무기간: 2026-08-01 ~ 2026-08-30",
+    "[근로시간]",
+    "소정근로시간: 주 25시간 (월 108시간)",
+    "연장근로: 12시간",
+    "야간근로: 4시간",
+    "휴일근로: 0시간",
+    "[임금]",
+    "시급: 10,000원",
+    "기본급: 1,080,000원",
+    "연장근로수당: 180,000원",
+    "야간근로수당: 20,000원",
+    "주휴수당: 0원",
+    "[공제]",
+    "4대보험: 117,000원",
+    "소득세: 20,000원",
+    "공제합계: 137,000원",
+    "실수령액: 1,143,000원"
+   ],
+   "truth": {
+    "country": "KR",
+    "period": {
+     "year": 2026,
+     "month": 8
+    },
+    "employer": {
+     "name": "달빛편의점",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 10000,
+      "line": 11,
+      "quote": "시급: 10,000원"
+     },
+     "base_hours": {
+      "value": 108,
+      "line": 6,
+      "quote": "소정근로시간: 주 25시간 (월 108시간)"
+     },
+     "weekly_hours": {
+      "value": 25,
+      "line": 6,
+      "quote": "소정근로시간: 주 25시간 (월 108시간)"
+     },
+     "overtime_hours": {
+      "value": 12,
+      "line": 7,
+      "quote": "연장근로: 12시간"
+     },
+     "night_hours": {
+      "value": 4,
+      "line": 8,
+      "quote": "야간근로: 4시간"
+     },
+     "holiday_hours": {
+      "value": 0,
+      "line": 9,
+      "quote": "휴일근로: 0시간"
+     }
+    },
+    "pay": [
+     {
+      "label": "기본급",
+      "amount": 1080000,
+      "line": 12,
+      "quote": "기본급: 1,080,000원"
+     },
+     {
+      "label": "연장근로수당",
+      "amount": 180000,
+      "line": 13,
+      "quote": "연장근로수당: 180,000원"
+     },
+     {
+      "label": "야간근로수당",
+      "amount": 20000,
+      "line": 14,
+      "quote": "야간근로수당: 20,000원"
+     },
+     {
+      "label": "주휴수당",
+      "amount": 0,
+      "line": 15,
+      "quote": "주휴수당: 0원"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "4대보험",
+      "amount": 117000,
+      "line": 17,
+      "quote": "4대보험: 117,000원"
+     },
+     {
+      "label": "소득세",
+      "amount": 20000,
+      "line": 18,
+      "quote": "소득세: 20,000원"
+     }
+    ],
+    "net_pay": {
+     "value": 1143000,
+     "line": 20,
+     "quote": "실수령액: 1,143,000원"
+    }
+   },
+   "expected_total": 265162.0,
+   "currency": "KRW",
+   "options": {},
+   "truth_demoted": 0
+  },
+  {
+   "id": "kr_parttime",
+   "label": "12 contracted hours: no holiday allowance accrues",
+   "note": "boundary below 15 h",
+   "country": "KR",
+   "transcript": [
+    "2026년 9월 급여명세서",
+    "사업장: 골목서점 (상시근로자 3명)",
+    "성명: 이서준",
+    "근무기간: 2026-09-01 ~ 2026-09-30",
+    "[근로시간]",
+    "소정근로시간: 주 12시간 (월 52시간)",
+    "연장근로: 0시간",
+    "야간근로: 0시간",
+    "휴일근로: 0시간",
+    "[임금]",
+    "시급: 12,000원",
+    "기본급: 624,000원",
+    "연장근로수당: 0원",
+    "야간근로수당: 0원",
+    "주휴수당: 0원",
+    "[공제]",
+    "4대보험: 41,000원",
+    "공제합계: 41,000원",
+    "실수령액: 583,000원"
+   ],
+   "truth": {
+    "country": "KR",
+    "period": {
+     "year": 2026,
+     "month": 9
+    },
+    "employer": {
+     "name": "골목서점",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 12000,
+      "line": 11,
+      "quote": "시급: 12,000원"
+     },
+     "base_hours": {
+      "value": 52,
+      "line": 6,
+      "quote": "소정근로시간: 주 12시간 (월 52시간)"
+     },
+     "weekly_hours": {
+      "value": 12,
+      "line": 6,
+      "quote": "소정근로시간: 주 12시간 (월 52시간)"
+     },
+     "overtime_hours": {
+      "value": 0,
+      "line": 7,
+      "quote": "연장근로: 0시간"
+     },
+     "night_hours": {
+      "value": 0,
+      "line": 8,
+      "quote": "야간근로: 0시간"
+     },
+     "holiday_hours": {
+      "value": 0,
+      "line": 9,
+      "quote": "휴일근로: 0시간"
+     }
+    },
+    "pay": [
+     {
+      "label": "기본급",
+      "amount": 624000,
+      "line": 12,
+      "quote": "기본급: 624,000원"
+     },
+     {
+      "label": "연장근로수당",
+      "amount": 0,
+      "line": 13,
+      "quote": "연장근로수당: 0원"
+     },
+     {
+      "label": "야간근로수당",
+      "amount": 0,
+      "line": 14,
+      "quote": "야간근로수당: 0원"
+     },
+     {
+      "label": "주휴수당",
+      "amount": 0,
+      "line": 15,
+      "quote": "주휴수당: 0원"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "4대보험",
+      "amount": 41000,
+      "line": 17,
+      "quote": "4대보험: 41,000원"
+     }
+    ],
+    "net_pay": {
+     "value": 583000,
+     "line": 19,
+     "quote": "실수령액: 583,000원"
+    }
+   },
+   "expected_total": 0,
+   "currency": "KRW",
+   "options": {},
+   "truth_demoted": 0
+  },
+  {
+   "id": "kr_premiums_ok",
+   "label": "Night and overtime premiums paid correctly",
+   "note": "premiums at 1.5x / 0.5x",
+   "country": "KR",
+   "transcript": [
+    "2026년 7월 급여명세서",
+    "사업장: 별밤식당 (상시근로자 9명)",
+    "성명: 이서준",
+    "근무기간: 2026-07-01 ~ 2026-07-30",
+    "[근로시간]",
+    "소정근로시간: 주 30시간 (월 130시간)",
+    "연장근로: 8시간",
+    "야간근로: 6시간",
+    "휴일근로: 0시간",
+    "[임금]",
+    "시급: 11,000원",
+    "기본급: 1,430,000원",
+    "연장근로수당: 132,000원",
+    "야간근로수당: 33,000원",
+    "주휴수당: 286,770원",
+    "[공제]",
+    "4대보험: 150,000원",
+    "공제합계: 150,000원",
+    "실수령액: 1,749,770원"
+   ],
+   "truth": {
+    "country": "KR",
+    "period": {
+     "year": 2026,
+     "month": 7
+    },
+    "employer": {
+     "name": "별밤식당",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 11000,
+      "line": 11,
+      "quote": "시급: 11,000원"
+     },
+     "base_hours": {
+      "value": 130,
+      "line": 6,
+      "quote": "소정근로시간: 주 30시간 (월 130시간)"
+     },
+     "weekly_hours": {
+      "value": 30,
+      "line": 6,
+      "quote": "소정근로시간: 주 30시간 (월 130시간)"
+     },
+     "overtime_hours": {
+      "value": 8,
+      "line": 7,
+      "quote": "연장근로: 8시간"
+     },
+     "night_hours": {
+      "value": 6,
+      "line": 8,
+      "quote": "야간근로: 6시간"
+     },
+     "holiday_hours": {
+      "value": 0,
+      "line": 9,
+      "quote": "휴일근로: 0시간"
+     }
+    },
+    "pay": [
+     {
+      "label": "기본급",
+      "amount": 1430000,
+      "line": 12,
+      "quote": "기본급: 1,430,000원"
+     },
+     {
+      "label": "연장근로수당",
+      "amount": 132000,
+      "line": 13,
+      "quote": "연장근로수당: 132,000원"
+     },
+     {
+      "label": "야간근로수당",
+      "amount": 33000,
+      "line": 14,
+      "quote": "야간근로수당: 33,000원"
+     },
+     {
+      "label": "주휴수당",
+      "amount": 286770,
+      "line": 15,
+      "quote": "주휴수당: 286,770원"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "4대보험",
+      "amount": 150000,
+      "line": 17,
+      "quote": "4대보험: 150,000원"
+     }
+    ],
+    "net_pay": {
+     "value": 1749770,
+     "line": 19,
+     "quote": "실수령액: 1,749,770원"
+    }
+   },
+   "expected_total": 0,
+   "currency": "KRW",
+   "options": {},
+   "truth_demoted": 0
+  },
+  {
+   "id": "kr_ot_missing",
+   "label": "Overtime worked, no overtime premium paid",
+   "note": "10 overtime hours with no premium",
+   "country": "KR",
+   "transcript": [
+    "2026년 10월 급여명세서",
+    "사업장: 한울물류 (상시근로자 12명)",
+    "성명: 이서준",
+    "근무기간: 2026-10-01 ~ 2026-10-30",
+    "[근로시간]",
+    "소정근로시간: 주 20시간 (월 87시간)",
+    "연장근로: 10시간",
+    "야간근로: 0시간",
+    "휴일근로: 0시간",
+    "[임금]",
+    "시급: 10,500원",
+    "기본급: 913,500원",
+    "연장근로수당: 0원",
+    "야간근로수당: 0원",
+    "주휴수당: 182,490원",
+    "[공제]",
+    "4대보험: 95,000원",
+    "공제합계: 95,000원",
+    "실수령액: 1,000,990원"
+   ],
+   "truth": {
+    "country": "KR",
+    "period": {
+     "year": 2026,
+     "month": 10
+    },
+    "employer": {
+     "name": "한울물류",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 10500,
+      "line": 11,
+      "quote": "시급: 10,500원"
+     },
+     "base_hours": {
+      "value": 87,
+      "line": 6,
+      "quote": "소정근로시간: 주 20시간 (월 87시간)"
+     },
+     "weekly_hours": {
+      "value": 20,
+      "line": 6,
+      "quote": "소정근로시간: 주 20시간 (월 87시간)"
+     },
+     "overtime_hours": {
+      "value": 10,
+      "line": 7,
+      "quote": "연장근로: 10시간"
+     },
+     "night_hours": {
+      "value": 0,
+      "line": 8,
+      "quote": "야간근로: 0시간"
+     },
+     "holiday_hours": {
+      "value": 0,
+      "line": 9,
+      "quote": "휴일근로: 0시간"
+     }
+    },
+    "pay": [
+     {
+      "label": "기본급",
+      "amount": 913500,
+      "line": 12,
+      "quote": "기본급: 913,500원"
+     },
+     {
+      "label": "연장근로수당",
+      "amount": 0,
+      "line": 13,
+      "quote": "연장근로수당: 0원"
+     },
+     {
+      "label": "야간근로수당",
+      "amount": 0,
+      "line": 14,
+      "quote": "야간근로수당: 0원"
+     },
+     {
+      "label": "주휴수당",
+      "amount": 182490,
+      "line": 15,
+      "quote": "주휴수당: 182,490원"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "4대보험",
+      "amount": 95000,
+      "line": 17,
+      "quote": "4대보험: 95,000원"
+     }
+    ],
+    "net_pay": {
+     "value": 1000990,
+     "line": 19,
+     "quote": "실수령액: 1,000,990원"
+    }
+   },
+   "expected_total": 157500.0,
+   "currency": "KRW",
+   "options": {},
+   "truth_demoted": 0
+  },
+  {
+   "id": "kr_small_business",
+   "label": "Fewer than 5 staff: no statutory premium",
+   "note": "art. 11 exclusion",
+   "country": "KR",
+   "transcript": [
+    "2026년 6월 급여명세서",
+    "사업장: 동네빵집 (상시근로자 3명)",
+    "성명: 이서준",
+    "근무기간: 2026-06-01 ~ 2026-06-30",
+    "[근로시간]",
+    "소정근로시간: 주 20시간 (월 87시간)",
+    "연장근로: 10시간",
+    "야간근로: 0시간",
+    "휴일근로: 0시간",
+    "[임금]",
+    "시급: 10,400원",
+    "기본급: 904,800원",
+    "연장근로수당: 104,000원",
+    "야간근로수당: 0원",
+    "주휴수당: 180,752원",
+    "[공제]",
+    "4대보험: 90,000원",
+    "공제합계: 90,000원",
+    "실수령액: 1,099,552원"
+   ],
+   "truth": {
+    "country": "KR",
+    "period": {
+     "year": 2026,
+     "month": 6
+    },
+    "employer": {
+     "name": "동네빵집",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 10400,
+      "line": 11,
+      "quote": "시급: 10,400원"
+     },
+     "base_hours": {
+      "value": 87,
+      "line": 6,
+      "quote": "소정근로시간: 주 20시간 (월 87시간)"
+     },
+     "weekly_hours": {
+      "value": 20,
+      "line": 6,
+      "quote": "소정근로시간: 주 20시간 (월 87시간)"
+     },
+     "overtime_hours": {
+      "value": 10,
+      "line": 7,
+      "quote": "연장근로: 10시간"
+     },
+     "night_hours": {
+      "value": 0,
+      "line": 8,
+      "quote": "야간근로: 0시간"
+     },
+     "holiday_hours": {
+      "value": 0,
+      "line": 9,
+      "quote": "휴일근로: 0시간"
+     }
+    },
+    "pay": [
+     {
+      "label": "기본급",
+      "amount": 904800,
+      "line": 12,
+      "quote": "기본급: 904,800원"
+     },
+     {
+      "label": "연장근로수당",
+      "amount": 104000,
+      "line": 13,
+      "quote": "연장근로수당: 104,000원"
+     },
+     {
+      "label": "야간근로수당",
+      "amount": 0,
+      "line": 14,
+      "quote": "야간근로수당: 0원"
+     },
+     {
+      "label": "주휴수당",
+      "amount": 180752,
+      "line": 15,
+      "quote": "주휴수당: 180,752원"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "4대보험",
+      "amount": 90000,
+      "line": 17,
+      "quote": "4대보험: 90,000원"
+     }
+    ],
+    "net_pay": {
+     "value": 1099552,
+     "line": 19,
+     "quote": "실수령액: 1,099,552원"
+    }
+   },
+   "expected_total": 0,
+   "currency": "KRW",
+   "options": {
+    "five_or_more_employees": false
+   },
+   "truth_demoted": 0
+  },
+  {
+   "id": "kr_probation",
+   "label": "Probation at 90% of the floor",
+   "note": "probation floor applies to the hourly check",
+   "country": "KR",
+   "transcript": [
+    "2026년 11월 급여명세서",
+    "사업장: 새봄스튜디오 (상시근로자 6명)",
+    "성명: 이서준",
+    "근무기간: 2026-11-01 ~ 2026-11-30",
+    "[근로시간]",
+    "소정근로시간: 주 20시간 (월 87시간)",
+    "연장근로: 0시간",
+    "야간근로: 0시간",
+    "휴일근로: 0시간",
+    "[임금]",
+    "시급: 9,288원",
+    "기본급: 808,056원",
+    "연장근로수당: 0원",
+    "야간근로수당: 0원",
+    "주휴수당: 161,425원",
+    "[공제]",
+    "4대보험: 80,000원",
+    "공제합계: 80,000원",
+    "실수령액: 889,481원"
+   ],
+   "truth": {
+    "country": "KR",
+    "period": {
+     "year": 2026,
+     "month": 11
+    },
+    "employer": {
+     "name": "새봄스튜디오",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 9288,
+      "line": 11,
+      "quote": "시급: 9,288원"
+     },
+     "base_hours": {
+      "value": 87,
+      "line": 6,
+      "quote": "소정근로시간: 주 20시간 (월 87시간)"
+     },
+     "weekly_hours": {
+      "value": 20,
+      "line": 6,
+      "quote": "소정근로시간: 주 20시간 (월 87시간)"
+     },
+     "overtime_hours": {
+      "value": 0,
+      "line": 7,
+      "quote": "연장근로: 0시간"
+     },
+     "night_hours": {
+      "value": 0,
+      "line": 8,
+      "quote": "야간근로: 0시간"
+     },
+     "holiday_hours": {
+      "value": 0,
+      "line": 9,
+      "quote": "휴일근로: 0시간"
+     }
+    },
+    "pay": [
+     {
+      "label": "기본급",
+      "amount": 808056,
+      "line": 12,
+      "quote": "기본급: 808,056원"
+     },
+     {
+      "label": "연장근로수당",
+      "amount": 0,
+      "line": 13,
+      "quote": "연장근로수당: 0원"
+     },
+     {
+      "label": "야간근로수당",
+      "amount": 0,
+      "line": 14,
+      "quote": "야간근로수당: 0원"
+     },
+     {
+      "label": "주휴수당",
+      "amount": 161425,
+      "line": 15,
+      "quote": "주휴수당: 161,425원"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "4대보험",
+      "amount": 80000,
+      "line": 17,
+      "quote": "4대보험: 80,000원"
+     }
+    ],
+    "net_pay": {
+     "value": 889481,
+     "line": 19,
+     "quote": "실수령액: 889,481원"
+    }
+   },
+   "expected_total": 0,
+   "currency": "KRW",
+   "options": {
+    "probation_applied": true
+   },
+   "truth_demoted": 0
+  },
+  {
+   "id": "kr_holiday_8plus",
+   "label": "10 holiday hours: 8 at 50%, 2 at 100%",
+   "note": "holiday premium tiers",
+   "country": "KR",
+   "transcript": [
+    "2026년 5월 급여명세서",
+    "사업장: 주말마트 (상시근로자 8명)",
+    "성명: 이서준",
+    "근무기간: 2026-05-01 ~ 2026-05-30",
+    "[근로시간]",
+    "소정근로시간: 주 20시간 (월 87시간)",
+    "연장근로: 0시간",
+    "야간근로: 0시간",
+    "휴일근로: 10시간",
+    "[임금]",
+    "시급: 10,320원",
+    "기본급: 897,840원",
+    "연장근로수당: 0원",
+    "야간근로수당: 0원",
+    "주휴수당: 179,362원",
+    "[공제]",
+    "4대보험: 100,000원",
+    "공제합계: 100,000원",
+    "실수령액: 977,202원"
+   ],
+   "truth": {
+    "country": "KR",
+    "period": {
+     "year": 2026,
+     "month": 5
+    },
+    "employer": {
+     "name": "주말마트",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 10320,
+      "line": 11,
+      "quote": "시급: 10,320원"
+     },
+     "base_hours": {
+      "value": 87,
+      "line": 6,
+      "quote": "소정근로시간: 주 20시간 (월 87시간)"
+     },
+     "weekly_hours": {
+      "value": 20,
+      "line": 6,
+      "quote": "소정근로시간: 주 20시간 (월 87시간)"
+     },
+     "overtime_hours": {
+      "value": 0,
+      "line": 7,
+      "quote": "연장근로: 0시간"
+     },
+     "night_hours": {
+      "value": 0,
+      "line": 8,
+      "quote": "야간근로: 0시간"
+     },
+     "holiday_hours": {
+      "value": 10,
+      "line": 9,
+      "quote": "휴일근로: 10시간"
+     }
+    },
+    "pay": [
+     {
+      "label": "기본급",
+      "amount": 897840,
+      "line": 12,
+      "quote": "기본급: 897,840원"
+     },
+     {
+      "label": "연장근로수당",
+      "amount": 0,
+      "line": 13,
+      "quote": "연장근로수당: 0원"
+     },
+     {
+      "label": "야간근로수당",
+      "amount": 0,
+      "line": 14,
+      "quote": "야간근로수당: 0원"
+     },
+     {
+      "label": "주휴수당",
+      "amount": 179362,
+      "line": 15,
+      "quote": "주휴수당: 179,362원"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "4대보험",
+      "amount": 100000,
+      "line": 17,
+      "quote": "4대보험: 100,000원"
+     }
+    ],
+    "net_pay": {
+     "value": 977202,
+     "line": 19,
+     "quote": "실수령액: 977,202원"
+    }
+   },
+   "expected_total": 61920.0,
+   "currency": "KRW",
+   "options": {},
+   "truth_demoted": 0
+  },
+  {
+   "id": "us_underpaid",
+   "label": "10 hours over 40 paid at half-time",
+   "note": "FLSA 1.5x shortfall",
+   "country": "US",
+   "transcript": [
+    "PAYSLIP — Bluebird Diner",
+    "Employer: Bluebird Diner (Austin, TX)",
+    "Employee: Jordan Miles",
+    "Pay period: 2026-11-02 to 2026-11-08 (weekly)",
+    "[HOURS]",
+    "Hourly rate: $12.00",
+    "Regular hours: 40",
+    "Overtime hours: 10",
+    "Total hours: 50",
+    "[EARNINGS]",
+    "Regular pay: $480.00",
+    "Overtime pay: $60.00",
+    "Gross pay: $540.00",
+    "[DEDUCTIONS]",
+    "Federal income tax: $52.00",
+    "Social Security: $20.00",
+    "Total deductions: $72.00",
+    "Net pay: $468.00"
+   ],
+   "truth": {
+    "country": "US",
+    "period": {
+     "label": "2026-11-02 to 2026-11-08"
+    },
+    "employer": {
+     "name": "Bluebird Diner",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 12.0,
+      "line": 6,
+      "quote": "Hourly rate: $12.00"
+     },
+     "base_hours": {
+      "value": 40,
+      "line": 7,
+      "quote": "Regular hours: 40"
+     },
+     "overtime_hours": {
+      "value": 10,
+      "line": 8,
+      "quote": "Overtime hours: 10"
+     }
+    },
+    "pay": [
+     {
+      "label": "Regular pay",
+      "amount": 480.0,
+      "line": 11,
+      "quote": "Regular pay: $480.00"
+     },
+     {
+      "label": "Overtime pay",
+      "amount": 60.0,
+      "line": 12,
+      "quote": "Overtime pay: $60.00"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "Federal income tax",
+      "amount": 52.0,
+      "line": 15,
+      "quote": "Federal income tax: $52.00"
+     },
+     {
+      "label": "Social Security",
+      "amount": 20.0,
+      "line": 16,
+      "quote": "Social Security: $20.00"
+     }
+    ],
+    "net_pay": {
+     "value": 468.0,
+     "line": 18,
+     "quote": "Net pay: $468.00"
+    }
+   },
+   "expected_total": 120.0,
+   "currency": "USD",
+   "options": {},
+   "truth_demoted": 0
+  },
+  {
+   "id": "us_clean",
+   "label": "Straight 40-hour week above the federal floor",
+   "note": "no shortfall expected",
+   "country": "US",
+   "transcript": [
+    "PAYSLIP — Lakeside Market",
+    "Employer: Lakeside Market (Nashville, TN)",
+    "Employee: Alex Rivera",
+    "Pay period: 2026-11-02 to 2026-11-08 (weekly)",
+    "[HOURS]",
+    "Hourly rate: $15.00",
+    "Regular hours: 40",
+    "Overtime hours: 0",
+    "Total hours: 40",
+    "[EARNINGS]",
+    "Regular pay: $600.00",
+    "Overtime pay: $0.00",
+    "Gross pay: $600.00",
+    "[DEDUCTIONS]",
+    "Federal income tax: $46.00",
+    "Social Security: $20.00",
+    "Total deductions: $66.00",
+    "Net pay: $534.00"
+   ],
+   "truth": {
+    "country": "US",
+    "period": {
+     "label": "2026-11-02 to 2026-11-08"
+    },
+    "employer": {
+     "name": "Lakeside Market",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 15.0,
+      "line": 6,
+      "quote": "Hourly rate: $15.00"
+     },
+     "base_hours": {
+      "value": 40,
+      "line": 7,
+      "quote": "Regular hours: 40"
+     },
+     "overtime_hours": {
+      "value": 0,
+      "line": 8,
+      "quote": "Overtime hours: 0"
+     }
+    },
+    "pay": [
+     {
+      "label": "Regular pay",
+      "amount": 600.0,
+      "line": 11,
+      "quote": "Regular pay: $600.00"
+     },
+     {
+      "label": "Overtime pay",
+      "amount": 0.0,
+      "line": 12,
+      "quote": "Overtime pay: $0.00"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "Federal income tax",
+      "amount": 46.0,
+      "line": 15,
+      "quote": "Federal income tax: $46.00"
+     },
+     {
+      "label": "Social Security",
+      "amount": 20.0,
+      "line": 16,
+      "quote": "Social Security: $20.00"
+     }
+    ],
+    "net_pay": {
+     "value": 534.0,
+     "line": 18,
+     "quote": "Net pay: $534.00"
+    }
+   },
+   "expected_total": 0.0,
+   "currency": "USD",
+   "options": {},
+   "truth_demoted": 0
+  },
+  {
+   "id": "us_ot_ok",
+   "label": "45 hours, overtime paid at 1.5x",
+   "note": "correct overtime",
+   "country": "US",
+   "transcript": [
+    "PAYSLIP — Cedar Coffee",
+    "Employer: Cedar Coffee (Boise, ID)",
+    "Employee: Sam Carter",
+    "Pay period: 2026-11-02 to 2026-11-08 (weekly)",
+    "[HOURS]",
+    "Hourly rate: $18.00",
+    "Regular hours: 40",
+    "Overtime hours: 5",
+    "Total hours: 45",
+    "[EARNINGS]",
+    "Regular pay: $720.00",
+    "Overtime pay: $135.00",
+    "Gross pay: $855.00",
+    "[DEDUCTIONS]",
+    "Federal income tax: $70.00",
+    "Social Security: $32.00",
+    "Total deductions: $102.00",
+    "Net pay: $753.00"
+   ],
+   "truth": {
+    "country": "US",
+    "period": {
+     "label": "2026-11-02 to 2026-11-08"
+    },
+    "employer": {
+     "name": "Cedar Coffee",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 18.0,
+      "line": 6,
+      "quote": "Hourly rate: $18.00"
+     },
+     "base_hours": {
+      "value": 40,
+      "line": 7,
+      "quote": "Regular hours: 40"
+     },
+     "overtime_hours": {
+      "value": 5,
+      "line": 8,
+      "quote": "Overtime hours: 5"
+     }
+    },
+    "pay": [
+     {
+      "label": "Regular pay",
+      "amount": 720.0,
+      "line": 11,
+      "quote": "Regular pay: $720.00"
+     },
+     {
+      "label": "Overtime pay",
+      "amount": 135.0,
+      "line": 12,
+      "quote": "Overtime pay: $135.00"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "Federal income tax",
+      "amount": 70.0,
+      "line": 15,
+      "quote": "Federal income tax: $70.00"
+     },
+     {
+      "label": "Social Security",
+      "amount": 32.0,
+      "line": 16,
+      "quote": "Social Security: $32.00"
+     }
+    ],
+    "net_pay": {
+     "value": 753.0,
+     "line": 18,
+     "quote": "Net pay: $753.00"
+    }
+   },
+   "expected_total": 0.0,
+   "currency": "USD",
+   "options": {},
+   "truth_demoted": 0
+  },
+  {
+   "id": "us_ot_missing",
+   "label": "50 hours at 8.00 with no overtime premium",
+   "note": "full overtime shortfall",
+   "country": "US",
+   "transcript": [
+    "PAYSLIP — Riverside Storage",
+    "Employer: Riverside Storage (Tulsa, OK)",
+    "Employee: Dana Lee",
+    "Pay period: 2026-11-02 to 2026-11-08 (weekly)",
+    "[HOURS]",
+    "Hourly rate: $8.00",
+    "Regular hours: 40",
+    "Overtime hours: 10",
+    "Total hours: 50",
+    "[EARNINGS]",
+    "Regular pay: $320.00",
+    "Overtime pay: $0.00",
+    "Gross pay: $320.00",
+    "[DEDUCTIONS]",
+    "Federal income tax: $18.00",
+    "Total deductions: $18.00",
+    "Net pay: $302.00"
+   ],
+   "truth": {
+    "country": "US",
+    "period": {
+     "label": "2026-11-02 to 2026-11-08"
+    },
+    "employer": {
+     "name": "Riverside Storage",
+     "line": 2
+    },
+    "fields": {
+     "hourly": {
+      "value": 8.0,
+      "line": 6,
+      "quote": "Hourly rate: $8.00"
+     },
+     "base_hours": {
+      "value": 40,
+      "line": 7,
+      "quote": "Regular hours: 40"
+     },
+     "overtime_hours": {
+      "value": 10,
+      "line": 8,
+      "quote": "Overtime hours: 10"
+     }
+    },
+    "pay": [
+     {
+      "label": "Regular pay",
+      "amount": 320.0,
+      "line": 11,
+      "quote": "Regular pay: $320.00"
+     },
+     {
+      "label": "Overtime pay",
+      "amount": 0.0,
+      "line": 12,
+      "quote": "Overtime pay: $0.00"
+     }
+    ],
+    "deductions": [
+     {
+      "label": "Federal income tax",
+      "amount": 18.0,
+      "line": 15,
+      "quote": "Federal income tax: $18.00"
+     }
+    ],
+    "net_pay": {
+     "value": 302.0,
+     "line": 17,
+     "quote": "Net pay: $302.00"
+    }
+   },
+   "expected_total": 120.0,
+   "currency": "USD",
+   "options": {},
+   "truth_demoted": 0
+  }
+ ]
+}
