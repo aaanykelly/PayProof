@@ -5,7 +5,7 @@
 - Live demo: https://payproof-rose.vercel.app
 - Source: https://github.com/aaanykelly/PayProof
 - Built for **H1 AI OpenBuild** (Devpost) — solo, student submission
-- Demo video: `docs/payproof-demo.mp4` (2 minutes, English + Korean subtitles)
+- Demo video: https://payproof-rose.vercel.app/payproof-demo.mp4 (86 s, English narration + Korean/English subtitles; full-quality file at `docs/payproof-demo.mp4`)
 
 A Korean part-timer gets a payslip as a KakaoTalk photo. They know the 2026 minimum wage is
 10,320 KRW an hour, but they cannot tell whether their own weekly holiday allowance was paid,
