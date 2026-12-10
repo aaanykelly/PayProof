@@ -38,25 +38,23 @@ const STATUS_TEXT = {
 const ROLE_TEXT = {
   worker: {
     inputTitle: "Start with your payslip",
-    inputSub: "Pick a sample, paste the text or add a photo. Nothing is calculated until you check what we found.",
     readTitle: "Review what we found",
-    readSub: "Every value shows the line it came from. If a quote does not sit on that line, we leave the value out instead of guessing. Change anything that looks wrong, then continue.",
     confirm: "Looks right. Check my pay →",
     resultTitle: "What your payslip should say",
     letterTitle: "Send a fix note",
-    letterSub: "A short message to your manager with the numbers above. Send it by text or email.",
+    lead: "You are owed",
+    quietLead: "Nothing missing",
     paidLabel: "Paid",
     gapLabel: "Shortfall",
   },
   employer: {
     inputTitle: "Start with the payroll you are about to pay",
-    inputSub: "Pick a sample, paste the payslip text or add a photo. Check the numbers before money leaves the account.",
     readTitle: "Review the payslip before you pay",
-    readSub: "Every value shows the line it came from. Fix anything that looks wrong, then check the run against the 2026 rules.",
     confirm: "Looks right. Check this payroll →",
     resultTitle: "What this payroll needs",
     letterTitle: "Send a correction notice",
-    letterSub: "A short message to your employee listing what to fix and the amount to add.",
+    lead: "Add before payday",
+    quietLead: "Payroll checks out",
     paidLabel: "Paid on this run",
     gapLabel: "To add",
   },
@@ -117,13 +115,10 @@ function setRole(role) {
   $$(".role-card").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === role)));
   const t = ROLE_TEXT[role];
   $("#input-title").textContent = t.inputTitle;
-  $("#input-sub").textContent = t.inputSub;
   $("#read-title").textContent = t.readTitle;
-  $("#read-sub").textContent = t.readSub;
   $("#confirm-btn").textContent = t.confirm;
   $("#result-title").textContent = t.resultTitle;
   $("#letter-title").textContent = t.letterTitle;
-  $("#letter-sub").textContent = t.letterSub;
   $("#stat-paid-label").textContent = t.paidLabel;
   $("#stat-gap-label").textContent = t.gapLabel;
   if (state.result) { renderResult(); refreshLetter(); }
@@ -140,12 +135,10 @@ async function loadSamples() {
       btn.className = "sample";
       btn.innerHTML = `
         <span class="sample-top">
-          <span class="flag">${s.country === "US" ? "US FLSA" : "KR 2026"}</span>
           <span class="stamp ${s.expected === "shortfall" ? "short" : "ok"}">${s.expected === "shortfall" ? "Short" : "OK"}</span>
         </span>
         <strong>${clean(s.title_en)}</strong>
-        <span class="desc">${clean(s.blurb_en)}</span>
-        <span class="sample-foot"><span>Synthetic payslip</span><span class="go">Read →</span></span>`;
+        <span class="desc">${clean(s.short_en || s.blurb_en)}</span>`;
       btn.onclick = () => runSample(s.id);
       wrap.appendChild(btn);
     });
@@ -217,47 +210,51 @@ function renderRead(data) {
   $("#redteam-btn").disabled = false;
 }
 
+function statusMark(item) {
+  const st = STATUS_TEXT[item.status] || [item.status, "gray"];
+  if (item.verified) return `<span class="badge ok" aria-label="quote matches the line">✓</span>`;
+  return `<span class="badge ${st[1]}">${st[0]}</span>`;
+}
+
 function renderTables(ex) {
   const tb = $("#field-table tbody");
-  tb.innerHTML = `<tr><th>What</th><th>Value</th><th>Where</th><th>Source</th></tr>`;
+  tb.innerHTML = `<tr><th>Field</th><th>Value</th><th>Line</th></tr>`;
   Object.entries(ex.fields || {}).forEach(([key, item]) => {
     const [en, ko] = FIELD_LABELS[key] || [key, key];
     const tr = document.createElement("tr");
-    const st = STATUS_TEXT[item.status] || [item.status, "gray"];
     if (!item.verified) tr.className = "demoted";
     tr.innerHTML = `
-      <td>${en}<div class="ko small">${ko}</div>
+      <td><span class="f-name">${en}</span><span class="f-ko">${ko}</span>
         <div class="quote">${clean(item.quote || "no quote on the slip")}</div></td>
-      <td><input type="number" step="any" data-kind="field" data-key="${key}" value="${item.value ?? ""}" /></td>
-      <td>${item.line ? `<button class="chip" data-line="${item.line}">Line ${item.line}</button>` : "—"}</td>
-      <td><span class="badge ${st[1]}">${st[0]}</span></td>`;
+      <td><div class="f-val"><input type="number" step="any" data-kind="field" data-key="${key}" value="${item.value ?? ""}" />
+        ${statusMark(item)}</div></td>
+      <td>${item.line ? `<button class="chip" data-line="${item.line}">Line ${item.line}</button>` : "—"}</td>`;
     tb.appendChild(tr);
   });
 
   const pb = $("#pay-table tbody");
-  pb.innerHTML = `<tr><th>Item</th><th>Amount</th><th>Where</th><th>Source</th></tr>`;
-  [["pay", "Added", "지급"], ["deductions", "Deducted", "공제"]].forEach(([group, tag, ko]) => {
+  pb.innerHTML = `<tr><th>Item</th><th>Amount</th><th>Line</th></tr>`;
+  [["pay", "지급"], ["deductions", "공제"]].forEach(([group, ko]) => {
     (ex[group] || []).forEach((item, idx) => {
       const tr = document.createElement("tr");
-      const st = STATUS_TEXT[item.status] || [item.status, "gray"];
       if (!item.verified) tr.className = "demoted";
       tr.innerHTML = `
-        <td><span class="ko small">${tag}</span> ${clean(item.label || "")}
+        <td><span class="f-name">${clean(item.label || "")}</span><span class="f-ko">${ko}</span>
           <div class="quote">${clean(item.quote || "no quote on the slip")}</div></td>
-        <td><input type="number" step="any" data-kind="${group}" data-idx="${idx}" value="${item.amount ?? ""}" /></td>
-        <td>${item.line ? `<button class="chip" data-line="${item.line}">Line ${item.line}</button>` : "—"}</td>
-        <td><span class="badge ${st[1]}">${st[0]}</span></td>`;
+        <td><div class="f-val"><input type="number" step="any" data-kind="${group}" data-idx="${idx}" value="${item.amount ?? ""}" />
+          ${statusMark(item)}</div></td>
+        <td>${item.line ? `<button class="chip" data-line="${item.line}">Line ${item.line}</button>` : "—"}</td>`;
       pb.appendChild(tr);
     });
   });
   if (ex.net_pay) {
     const cur = ex.country === "US" ? "USD" : "KRW";
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>Take-home pay <span class="ko small">실수령액</span>
+    tr.innerHTML = `<td><span class="f-name">Take-home pay</span><span class="f-ko">실수령액</span>
         <div class="quote">${clean(ex.net_pay.quote || "")}</div></td>
-      <td class="num">${money(ex.net_pay.value, cur)}</td>
-      <td>${ex.net_pay.line ? `<button class="chip" data-line="${ex.net_pay.line}">Line ${ex.net_pay.line}</button>` : "—"}</td>
-      <td><span class="badge ${ex.net_pay.verified ? "ok" : "bad"}">${ex.net_pay.verified ? "matches the line" : "left out"}</span></td>`;
+      <td><div class="f-val"><span class="num-cell">${money(ex.net_pay.value, cur)}</span>
+        ${statusMark(ex.net_pay)}</div></td>
+      <td>${ex.net_pay.line ? `<button class="chip" data-line="${ex.net_pay.line}">Line ${ex.net_pay.line}</button>` : "—"}</td>`;
     pb.appendChild(tr);
   }
   $$("[data-line]").forEach((c) => c.onclick = () => flashLine(c.dataset.line));
@@ -334,10 +331,6 @@ async function confirmTable() {
 }
 
 /* ------------------------------------------------------------ result ---- */
-function shortfallCount(r) {
-  return r.findings.filter((f) => f.shortfall > 0 && f.id !== "min_wage" && f.id !== "deductions").length;
-}
-
 function whySentence(f, role, cur) {
   const paid = money(f.paid, cur);
   const exp = money(f.expected, cur);
@@ -368,35 +361,15 @@ function renderResult() {
   const role = state.role;
   const t = ROLE_TEXT[role];
   const short = r.total_shortfall > 0;
-  const nShort = shortfallCount(r);
-  const country = r.country === "US" ? "US federal FLSA rules" : "Korea 2026 rules";
 
   $("#result-card").hidden = false;
   $("#result-hero").dataset.state = short ? "short" : "ok";
 
-  $("#result-eyebrow").textContent = short
-    ? (role === "worker"
-      ? `${nShort} ${nShort === 1 ? "item is" : "items are"} below the legal minimum`
-      : `${nShort} ${nShort === 1 ? "item needs" : "items need"} fixing before payday`)
-    : "All verified items meet the legal minimum";
-
-  $("#result-headline").innerHTML = short
-    ? (role === "worker"
-      ? `You are owed <span class="amount">${money(r.total_shortfall, cur)}</span>`
-      : `Fix <span class="amount">${money(r.total_shortfall, cur)}</span> before payday`)
-    : (role === "worker" ? "Nothing missing" : "Payroll checks out");
-
-  $("#result-summary").textContent = short
-    ? (role === "worker"
-      ? "That is the total across the items we could verify. Open any line to see where the number came from."
-      : "Add this in the next payroll run so the payslip matches the legal minimum for these hours.")
-    : "For the hours and rates we could verify, this payslip meets the rules.";
-
+  $("#result-lead").textContent = short ? t.lead : t.quietLead;
   $("#stat-paid").textContent = money(r.paid_total, cur);
   $("#stat-due").textContent = money(r.expected_total, cur);
   $("#stat-gap").textContent = money(r.total_shortfall, cur);
   $("#stat-gap").className = "t-v num" + (short ? " neg" : "");
-  $("#result-sub").textContent = `${r.findings.length} checks against ${country}.`;
 
   const wrap = $("#findings");
   wrap.innerHTML = "";
@@ -407,30 +380,27 @@ function renderResult() {
     const clause = f.clause
       ? `<a href="${f.clause.url}" target="_blank" rel="noopener">${clean(f.clause.ref_en)}</a>`
       : "";
-    const badge = f.id === "min_wage"
-      ? `<span class="badge warn">rate below the floor</span>`
-      : `<span class="badge warn">${money(f.shortfall, cur)} short</span>`;
     div.innerHTML = `
-      <div class="finding-head">
-        <strong>${clean(f.title_en)} <span class="ko">${clean(f.title)}</span></strong>
-        ${badge}
+      <div class="f-top">
+        <h3>${clean(f.title_en)} <span class="ko">${clean(f.title)}</span></h3>
       </div>
-      <p class="why">${whySentence(f, role, cur)}</p>
-      <div class="meta">
-        ${(f.evidence_lines || []).map((n) => `<button class="chip" data-line="${n}">Line ${n}</button>`).join("")}
-        ${clause ? `<span>Rule: ${clause}</span>` : ""}
+      <div class="f-amount">
+        <p class="f-line"><span>Paid <b>${money(f.paid, cur)}</b></span><span class="to"><span class="ar">→</span>Legal <b>${money(f.expected, cur)}</b></span></p>
+        <span class="f-chips">${(f.evidence_lines || []).map((n) => `<button class="chip" data-line="${n}">Line ${n}</button>`).join("")}</span>
       </div>
-      <details>
-        <summary>Show the calculation</summary>
+      <details class="f-details">
+        <summary>Details</summary>
+        <p class="f-why">${whySentence(f, role, cur)}</p>
         <div class="formula">${clean(f.formula)}</div>
-        ${f.note ? `<div class="note">${clean(f.note)}</div>` : ""}
+        ${f.note ? `<p class="f-note">${clean(f.note)}</p>` : ""}
+        ${clause ? `<p class="f-rule">Rule: ${clause}</p>` : ""}
       </details>`;
     wrap.appendChild(div);
   });
   if (!shown.length) {
-    wrap.innerHTML = `<div class="finding ok"><div class="finding-head"><strong>No shortfall on the items we could verify</strong>
+    wrap.innerHTML = `<div class="finding ok"><div class="f-top"><h3>Nothing missing on this payslip</h3>
       <span class="badge ok">all clear</span></div>
-      <p class="why">Rates, hours and premiums line up with the rule engine for this payslip.</p></div>`;
+      <p class="f-line">Rates, hours and premiums line up with the rule engine.</p></div>`;
   }
   $$("#findings [data-line]").forEach((c) => c.onclick = () => flashLine(c.dataset.line));
 

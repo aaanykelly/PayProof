@@ -66,7 +66,7 @@ def health() -> dict:
 
 @app.get("/api/samples")
 def list_samples() -> dict:
-    return {"samples": [{k: s[k] for k in ("id", "title", "title_en", "country", "blurb", "blurb_en", "expected")}
+    return {"samples": [{k: s[k] for k in ("id", "title", "title_en", "country", "blurb", "blurb_en", "short_en", "expected")}
                         for s in samples.SAMPLES]}
 
 
