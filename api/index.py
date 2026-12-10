@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 import time
 from typing import Any
@@ -174,6 +175,10 @@ def letter(body: LetterIn) -> dict:
     if body.polish:
         allowed = {str(n) for n in letter_obj["numbers"]} | {str(round(f["expected"] or 0)) for f in out["result"]["findings"]}
         allowed |= {str(round(f["paid"] or 0)) for f in out["result"]["findings"]}
+        # Line references and the period printed in the trusted draft are not new facts,
+        # so a rewrite may keep them. A new amount still fails the check.
+        allowed |= {str(n) for f in out["result"]["findings"] for n in (f.get("evidence_lines") or [])}
+        allowed |= {n.replace(",", "") for n in re.findall(r"\d[\d,]*", letter_obj["body"])}
         try:
             polished = ai.polish_letter(letter_obj["body"], allowed,
                                         f"total shortfall {out['result']['total_shortfall']} {out['result']['currency']}")
