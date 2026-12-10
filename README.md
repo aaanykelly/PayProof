@@ -133,8 +133,8 @@ The documents are synthetic; no real employee data is used anywhere.
 
 | | |
 | --- | --- |
-| ![Start](docs/screenshots/v3-hero.png) | ![Result](docs/screenshots/v3-result.png) |
-| ![Verification](docs/screenshots/v3-step2.png) | ![Mobile](docs/screenshots/v3-mobile.png) |
+| ![Start](docs/screenshots/v4-hero.png) | ![Result](docs/screenshots/v4-result.png) |
+| ![Verification](docs/screenshots/v4-step2.png) | ![Mobile](docs/screenshots/v4-mobile.png) |
 
 ---
 
