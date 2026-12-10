@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/styles.css?v=4" />
+<link rel="stylesheet" href="/styles.css?v=5" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141311'/%3E%3Cpath d='M9 23h14' stroke='%23FFFDF8' stroke-width='2'/%3E%3Cpath d='M11 10h10M11 15h6' stroke='%23FFFDF8' stroke-width='2'/%3E%3Cpath d='M20 20l3-3' stroke='%23B3261E' stroke-width='2'/%3E%3C/svg%3E" />
 </head>
 <body>
@@ -34,15 +34,18 @@
       </div>
 
       <div class="hero-side">
-        <div class="role-grid" role="group" aria-label="Who is checking">
-          <button class="role-card" data-role="worker" aria-pressed="true">
-            <span class="role-name">Worker</span>
-            <span class="role-mark" aria-hidden="true"></span>
-          </button>
-          <button class="role-card" data-role="employer" aria-pressed="false">
-            <span class="role-name">Employer</span>
-            <span class="role-mark" aria-hidden="true"></span>
-          </button>
+        <div class="role-set">
+          <p class="role-label">Checking as</p>
+          <div class="role-grid" role="group" aria-label="Who is checking">
+            <button class="role-card" data-role="worker" aria-pressed="true">
+              <span class="role-name">Worker</span>
+              <span class="role-mark" aria-hidden="true"></span>
+            </button>
+            <button class="role-card" data-role="employer" aria-pressed="false">
+              <span class="role-name">Employer</span>
+              <span class="role-mark" aria-hidden="true"></span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -118,7 +121,10 @@
       <div class="slip">
         <div class="slip-head">
           <h3>Your payslip</h3>
-          <span class="mono-note" id="transcript-meta"></span>
+          <span class="slip-side">
+            <span class="slip-stamp">Original</span>
+            <span class="mono-note" id="transcript-meta"></span>
+          </span>
         </div>
         <ol class="transcript" id="transcript"></ol>
       </div>
@@ -175,7 +181,7 @@
             <button data-tone="polite" class="active">Polite</button>
             <button data-tone="firm">Firm</button>
           </div>
-          <button class="btn ghost small" id="polish-btn">Smooth it</button>
+          <button class="btn ghost small" id="polish-btn">Polish wording</button>
           <button class="btn small" id="copy-btn">Copy</button>
         </div>
       </div>
@@ -231,7 +237,7 @@
         <div class="sub-card" id="redteam">
           <div class="card-head">
             <div>
-              <h3>Red team: make the AI lie</h3>
+              <h3>Red team: make the model lie</h3>
               <p>Four fabricated rows are added to a verified reading: a line that does not exist, a quote that is not on its line, an amount that is not in its quote, and a row with no evidence at all. The verifier rejects all four before any number is calculated.</p>
             </div>
             <button class="btn danger small" id="redteam-btn" disabled>Inject 4 faults →</button>
@@ -277,6 +283,6 @@
   <span class="muted">Synthetic payslips only. No real employee data.</span>
 </footer>
 
-<script src="/app.js?v=4"></script>
+<script src="/app.js?v=5"></script>
 </body>
 </html>
