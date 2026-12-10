@@ -199,18 +199,22 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 clamp(24px, 5vw, 64px) 84px
 /* A payslip is a piece of paper: square stock, a printed frame, a torn bottom edge. */
 .sheet {
   position: relative;
-  background: var(--sheet);
+  background-color: var(--sheet);
+  background-image: radial-gradient(circle at 5px 0, var(--paper) 0 3px, transparent 3.2px);
+  background-size: var(--pitch) 7px;
+  background-repeat: repeat-x;
   border: 1px solid var(--edge);
+  border-top: 0;
   border-bottom: 0;
   border-radius: 0;
-  padding: clamp(26px, 3.6vw, 46px);
+  padding: clamp(28px, 3.8vw, 48px) clamp(26px, 3.6vw, 46px);
   margin-top: 24px;
   scroll-margin-top: 24px;
 }
 .sheet::before {
   content: "";
   position: absolute;
-  inset: 7px;
+  inset: 9px;
   border: 1px solid var(--hair-soft);
   pointer-events: none;
 }
@@ -1032,7 +1036,7 @@ footer {
   .standfirst { font-size: 1rem; }
   .steps { gap: 20px; }
   .sheet { padding: 24px 20px 26px; border-radius: 0; }
-  .sheet::before { inset: 5px; }
+  .sheet::before { inset: 6px; }
   .role-set { padding: 13px 13px 0; }
   .role-card { font-size: 1.24rem; padding: 15px 9px; }
   .receipt { padding: 26px 20px 30px; border-radius: 0; }
