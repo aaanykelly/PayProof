@@ -1,38 +1,65 @@
-/* PayProof front-end: no framework, no build step, one page. */
+/* PayProof front end: no framework, no build step, one page. */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const state = {
   country: "KR",
+  role: "worker",
+  tone: "polite",
   transcript: [],
   extraction: null,
   result: null,
   letter: null,
   audit: null,
-  tone: "polite",
   imageData: null,
-  imageMime: "image/png",
   busy: false,
 };
 
 const FIELD_LABELS = {
-  hourly: ["시급", "Hourly rate"],
-  base_hours: ["소정근로시간(월/주)", "Hours paid"],
-  weekly_hours: ["주 소정근로", "Weekly hours"],
-  overtime_hours: ["연장근로", "Overtime hours"],
-  night_hours: ["야간근로", "Night hours"],
-  holiday_hours: ["휴일근로", "Holiday hours"],
+  hourly: ["Hourly rate", "시급"],
+  base_hours: ["Hours paid", "소정근로시간"],
+  weekly_hours: ["Weekly hours", "주 근로시간"],
+  overtime_hours: ["Overtime hours", "연장근로"],
+  night_hours: ["Night hours", "야간근로"],
+  holiday_hours: ["Holiday hours", "휴일근로"],
 };
 
 const STATUS_TEXT = {
-  verified: ["검증됨", "ok"],
-  user_edited: ["직접 수정", "warn"],
-  number_mismatch: ["근거 불일치", "bad"],
-  quote_not_found: ["근거 불일치", "bad"],
-  number_not_in_quote: ["근거 불일치", "bad"],
-  line_out_of_range: ["없는 줄", "bad"],
-  no_quote: ["근거 없음", "bad"],
-  missing_value: ["읽지 못함", "gray"],
+  verified: ["matches the line", "ok"],
+  user_edited: ["you changed it", "warn"],
+  number_mismatch: ["left out", "bad"],
+  quote_not_found: ["left out", "bad"],
+  number_not_in_quote: ["left out", "bad"],
+  line_out_of_range: ["left out", "bad"],
+  no_quote: ["left out", "bad"],
+  missing_value: ["not on the slip", "gray"],
+};
+
+const ROLE_TEXT = {
+  worker: {
+    inputTitle: "Start with your payslip",
+    inputSub: "Pick a sample, paste the text or add a photo. Nothing is calculated until you check what we found.",
+    readTitle: "Review what we found",
+    readSub: "Every value shows the line it came from. If a quote does not sit on that line, we leave the value out instead of guessing. Change anything that looks wrong, then continue.",
+    confirm: "Looks right. Check my pay →",
+    resultTitle: "What your payslip should say",
+    letterTitle: "Send a fix note",
+    letterSub: "A short message to your manager with the numbers above. Send it by text or email.",
+    paidLabel: "Paid on the payslip",
+    gapLabel: "Missing",
+  },
+  employer: {
+    inputTitle: "Start with the payroll you are about to pay",
+    inputSub: "Pick a sample, paste the payslip text or add a photo. Check the numbers before money leaves the account.",
+    readTitle: "Review the payslip before you pay",
+    readSub: "Every value shows the line it came from. Fix anything that looks wrong, then check the run against the 2026 rules.",
+    confirm: "Looks right. Check this payroll →",
+    resultTitle: "What this payroll needs",
+    letterTitle: "Send a correction notice",
+    letterSub: "A short message to your employee listing what to fix and the amount to add.",
+    paidLabel: "Paid on this run",
+    gapLabel: "To add",
+  },
 };
 
 const money = (v, cur) => {
@@ -41,6 +68,19 @@ const money = (v, cur) => {
     ? "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     : Math.round(v).toLocaleString("ko-KR") + "원";
 };
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* Backend text sometimes carries a middle dot. UI copy keeps plain commas. */
+function clean(s) {
+  return escapeHtml(plain(s));
+}
+
+function plain(s) {
+  return String(s ?? "").replace(/\s*[\u00b7\u22c5]\s*/g, ", ");
+}
 
 async function api(path, body) {
   const res = await fetch(path, body ? {
@@ -56,10 +96,40 @@ function setStatus(msg, kind = "") {
   if (!msg) { el.hidden = true; return; }
   el.hidden = false;
   el.className = "status " + kind;
-  el.innerHTML = kind === "busy" ? `<span class="spin"></span>${msg}` : msg;
+  el.innerHTML = kind === "busy" ? `<span class="spin"></span>${escapeHtml(msg)}` : escapeHtml(msg);
 }
 
-/* ---------------------------------------------------------------- samples */
+function setStep(n) {
+  $$("#steps li").forEach((li) => {
+    const step = Number(li.dataset.step);
+    li.classList.toggle("active", step === n);
+    li.classList.toggle("done", step < n);
+  });
+}
+
+function scrollTo(el) {
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* -------------------------------------------------------------- role ---- */
+function setRole(role) {
+  state.role = role;
+  $$(".role-card").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === role)));
+  const t = ROLE_TEXT[role];
+  $("#input-title").textContent = t.inputTitle;
+  $("#input-sub").textContent = t.inputSub;
+  $("#read-title").textContent = t.readTitle;
+  $("#read-sub").textContent = t.readSub;
+  $("#confirm-btn").textContent = t.confirm;
+  $("#result-title").textContent = t.resultTitle;
+  $("#letter-title").textContent = t.letterTitle;
+  $("#letter-sub").textContent = t.letterSub;
+  $("#stat-paid-label").textContent = t.paidLabel;
+  $("#stat-gap-label").textContent = t.gapLabel;
+  if (state.result) { renderResult(); refreshLetter(); }
+}
+
+/* ----------------------------------------------------------- samples ---- */
 async function loadSamples() {
   const wrap = $("#sample-list");
   try {
@@ -69,52 +139,54 @@ async function loadSamples() {
       const btn = document.createElement("button");
       btn.className = "sample";
       btn.innerHTML = `
-        <span class="flag">${s.country === "US" ? "UNITED STATES · FLSA" : "KOREA · 2026"}</span>
-        <strong>${s.title_en}</strong>
-        <span class="desc">${s.blurb_en}</span><br>
-        <span class="tag ${s.expected === "shortfall" ? "short" : "ok"}">${s.expected === "shortfall" ? "shortfall expected" : "no shortfall"}</span>`;
+        <span class="flag">${s.country === "US" ? "UNITED STATES, FEDERAL" : "KOREA, 2026 RULES"}</span>
+        <strong>${clean(s.title_en)}</strong>
+        <span class="desc">${clean(s.blurb_en)}</span>
+        <span class="tag ${s.expected === "shortfall" ? "short" : "ok"}">${s.expected === "shortfall" ? "Pay looks short" : "Pay looks correct"}</span>`;
       btn.onclick = () => runSample(s.id);
       wrap.appendChild(btn);
     });
   } catch (e) {
-    wrap.innerHTML = `<div class="status error">${e.message}</div>`;
+    wrap.innerHTML = `<div class="status error">${escapeHtml(e.message)}</div>`;
   }
 }
 
 async function runSample(id) {
   if (state.busy) return;
   const meta = await api(`/api/sample?id=${id}`);
-  state.country = meta.country;
   setCountry(meta.country);
-  await extract({ mode: "text", text: meta.transcript.join("\n"), country: meta.country });
+  await extract({ mode: "text", text: meta.transcript.join("\n") });
 }
 
 async function extract(body) {
   if (state.busy) return;
+  if (!body.text && body.mode === "text") { setStatus("Paste the payslip text first, please.", "error"); return; }
   state.busy = true;
-  setStatus(`Reading the payslip with the model… (${body.mode === "image" ? "vision" : "text"})`, "busy");
+  setStatus(`Reading the payslip with the model (${body.mode === "image" ? "vision" : "text"})…`, "busy");
   try {
     const data = await api("/api/extract", { ...body, country: state.country });
     state.transcript = data.transcript;
     state.extraction = data.extraction;
+    state.result = null;
+    state.letter = null;
     renderRead(data);
-    setStatus(`Read ${data.transcript.length} lines · ${data.meta.provider}/${data.meta.model} · ${data.meta.elapsed_ms} ms. Check the table, then confirm.`, "");
-    $("#read-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    setStep(2);
+    setStatus(`Read ${data.transcript.length} lines. Check the table below, then continue.`, "");
+    scrollTo($("#read-card"));
   } catch (e) {
-    setStatus(`AI 읽기 실패: ${e.message}`, "error");
+    setStatus(`We could not read that payslip: ${e.message}`, "error");
   } finally {
     state.busy = false;
   }
 }
 
-/* ------------------------------------------------------------- rendering */
+/* ---------------------------------------------------------- step 2 ------ */
 function renderRead(data) {
   $("#read-card").hidden = false;
-  const v = data.extraction.verification;
+  const v = data.extraction.verification || { verified: 0, checked: 0 };
   const badge = $("#verify-badge");
-  badge.className = "badge " + (v.demoted ? "bad" : "ok");
-  badge.textContent = `${v.verified}/${v.checked} verified` + (v.demoted ? ` · ${v.demoted} demoted` : "") +
-    (v.absent ? ` · ${v.absent} absent` : "");
+  badge.className = "badge " + (v.demoted ? "warn" : "ok");
+  badge.textContent = `${v.verified} of ${v.checked} values match their line` + (v.demoted ? ` / ${v.demoted} left out` : "");
 
   const badLines = new Set((v.demoted_items || []).map((d) => d.line).filter(Boolean));
   const goodLines = new Set();
@@ -135,7 +207,7 @@ function renderRead(data) {
     li.lastChild.textContent = line;
     ol.appendChild(li);
   });
-  $("#transcript-meta").textContent = `${state.transcript.length} lines · ${data.source === "image" ? "from photo" : "from text"}`;
+  $("#transcript-meta").textContent = `${state.transcript.length} lines`;
   renderTables(data.extraction);
   $("#result-card").hidden = true;
   $("#redteam-out").innerHTML = "";
@@ -144,51 +216,56 @@ function renderRead(data) {
 
 function renderTables(ex) {
   const tb = $("#field-table tbody");
-  tb.innerHTML = "";
-  const head = document.createElement("tr");
-  head.innerHTML = `<th>Field</th><th>Value</th><th>Line</th><th>Evidence</th><th></th>`;
-  tb.appendChild(head);
+  tb.innerHTML = `<tr><th>What</th><th>Value</th><th>Where</th><th>Source</th></tr>`;
   Object.entries(ex.fields || {}).forEach(([key, item]) => {
-    const [ko, en] = FIELD_LABELS[key] || [key, key];
+    const [en, ko] = FIELD_LABELS[key] || [key, key];
     const tr = document.createElement("tr");
     const st = STATUS_TEXT[item.status] || [item.status, "gray"];
     if (!item.verified) tr.className = "demoted";
     tr.innerHTML = `
-      <td>${en}<div class="ko">${ko}</div></td>
+      <td>${en}<div class="ko small">${ko}</div>
+        <div class="quote">${clean(item.quote || "no quote on the slip")}</div></td>
       <td><input type="number" step="any" data-kind="field" data-key="${key}" value="${item.value ?? ""}" /></td>
-      <td>${item.line ?? "—"}</td>
-      <td class="quote">${escapeHtml(item.quote || "—")}</td>
+      <td>${item.line ? `<button class="chip" data-line="${item.line}">Line ${item.line}</button>` : "—"}</td>
       <td><span class="badge ${st[1]}">${st[0]}</span></td>`;
     tb.appendChild(tr);
   });
 
   const pb = $("#pay-table tbody");
-  pb.innerHTML = `<tr><th>Item</th><th>Amount</th><th>Line</th><th>Evidence</th><th></th></tr>`;
-  [["pay", "지급"], ["deductions", "공제"]].forEach(([group, label]) => {
+  pb.innerHTML = `<tr><th>Item</th><th>Amount</th><th>Where</th><th>Source</th></tr>`;
+  [["pay", "Added", "지급"], ["deductions", "Deducted", "공제"]].forEach(([group, tag, ko]) => {
     (ex[group] || []).forEach((item, idx) => {
       const tr = document.createElement("tr");
       const st = STATUS_TEXT[item.status] || [item.status, "gray"];
       if (!item.verified) tr.className = "demoted";
       tr.innerHTML = `
-        <td><span class="ko">${label}</span> ${escapeHtml(item.label || "")}</td>
+        <td><span class="ko small">${tag}</span> ${clean(item.label || "")}
+          <div class="quote">${clean(item.quote || "no quote on the slip")}</div></td>
         <td><input type="number" step="any" data-kind="${group}" data-idx="${idx}" value="${item.amount ?? ""}" /></td>
-        <td>${item.line ?? "—"}</td>
-        <td class="quote">${escapeHtml(item.quote || "—")}</td>
+        <td>${item.line ? `<button class="chip" data-line="${item.line}">Line ${item.line}</button>` : "—"}</td>
         <td><span class="badge ${st[1]}">${st[0]}</span></td>`;
       pb.appendChild(tr);
     });
   });
   if (ex.net_pay) {
+    const cur = ex.country === "US" ? "USD" : "KRW";
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td class="ko">실수령액 (net)</td><td colspan="2">${money(ex.net_pay.value, ex.country === "US" ? "USD" : "KRW")}</td>
-      <td class="quote">${escapeHtml(ex.net_pay.quote || "")}</td>
-      <td><span class="badge ${ex.net_pay.verified ? "ok" : "bad"}">${ex.net_pay.verified ? "검증됨" : "제외"}</span></td>`;
+    tr.innerHTML = `<td>Take-home pay <span class="ko small">실수령액</span>
+        <div class="quote">${clean(ex.net_pay.quote || "")}</div></td>
+      <td class="num">${money(ex.net_pay.value, cur)}</td>
+      <td>${ex.net_pay.line ? `<button class="chip" data-line="${ex.net_pay.line}">Line ${ex.net_pay.line}</button>` : "—"}</td>
+      <td><span class="badge ${ex.net_pay.verified ? "ok" : "bad"}">${ex.net_pay.verified ? "matches the line" : "left out"}</span></td>`;
     pb.appendChild(tr);
   }
+  $$("[data-line]").forEach((c) => c.onclick = () => flashLine(c.dataset.line));
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function flashLine(n) {
+  const el = $("#L" + n);
+  if (!el) return;
+  el.scrollIntoView({ block: "center", behavior: "smooth" });
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 1700);
 }
 
 function collectExtraction() {
@@ -220,7 +297,7 @@ function options() {
   };
 }
 
-/* ---------------------------------------------------------------- audit */
+/* ------------------------------------------------------------- audit ---- */
 async function confirmTable() {
   if (state.busy) return;
   const extraction = collectExtraction();
@@ -231,7 +308,7 @@ async function confirmTable() {
       transcript: state.transcript, extraction, options: options(), user_confirmed: true,
     });
     if (data.status === "insufficient") {
-      setStatus(`${data.message} (${data.missing.join(", ")})`, "error");
+      setStatus(`${data.message_en || data.message} (${data.missing.join(", ")})`, "error");
       state.extraction = data.extraction;
       renderTables(data.extraction);
       return;
@@ -240,10 +317,12 @@ async function confirmTable() {
     state.result = data.result;
     state.letter = data.letter;
     state.audit = data.audit;
-    renderRead({ transcript: state.transcript, extraction: data.extraction, source: "text", verification: data.extraction.verification });
+    renderRead({ transcript: state.transcript, extraction: data.extraction, source: "text" });
     renderResult();
-    setStatus("Calculated. Every amount below comes from the rule engine, not from the model.", "");
-    $("#result-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    setStep(3);
+    setStatus("Done. Every amount below comes from the rule engine, not from the model.", "");
+    scrollTo($("#result-card"));
+    refreshLetter();
   } catch (e) {
     setStatus(e.message, "error");
   } finally {
@@ -251,137 +330,222 @@ async function confirmTable() {
   }
 }
 
+/* ------------------------------------------------------------ result ---- */
+function shortfallCount(r) {
+  return r.findings.filter((f) => f.shortfall > 0 && f.id !== "min_wage" && f.id !== "deductions").length;
+}
+
+function whySentence(f, role, cur) {
+  const paid = money(f.paid, cur);
+  const exp = money(f.expected, cur);
+  const who = role === "worker" ? "You were paid" : "This payslip pays";
+  switch (f.id) {
+    case "min_wage":
+      return `The hourly rate is <b>${paid}</b>. The legal floor is <b>${exp}</b>. That gap adds up to <b>${money(f.shortfall, cur)}</b> across these hours, and it is already inside the lines below, so it is not counted twice.`;
+    case "base_pay":
+      return `${who} <b>${paid}</b> for regular hours. At the legal rate those hours come to <b>${exp}</b>.`;
+    case "weekly_holiday":
+      return `${who} <b>${paid}</b> as weekly holiday allowance. For these hours the law adds <b>${exp}</b>.`;
+    case "overtime":
+      return `${who} <b>${paid}</b> for overtime. The premium comes to <b>${exp}</b>.`;
+    case "night":
+      return `${who} <b>${paid}</b> as the night premium. The premium comes to <b>${exp}</b>.`;
+    case "holiday":
+      return `${who} <b>${paid}</b> as the holiday premium. The premium comes to <b>${exp}</b>.`;
+    case "deductions":
+      return `Pay minus deductions does not match the take-home figure on the slip. The difference is <b>${money(Math.abs((f.expected || 0) - (f.paid || 0)), cur)}</b>.`;
+    default:
+      return `The slip shows <b>${paid}</b>; the rule engine expects <b>${exp}</b>.`;
+  }
+}
+
 function renderResult() {
   const r = state.result;
   const cur = r.currency;
-  $("#result-card").hidden = false;
+  const role = state.role;
+  const t = ROLE_TEXT[role];
   const short = r.total_shortfall > 0;
-  $("#verdict").innerHTML = `
-    <div class="amount ${short ? "" : "zero"}">${money(r.total_shortfall, cur)}</div>
-    <div class="label">${short ? r.verdict.label_en : r.verdict.label_en}</div>`;
-  $("#result-sub").textContent =
-    `${r.findings.length} checks · paid ${money(r.paid_total, cur)} · statutory ${money(r.expected_total, cur)} · ${r.country === "US" ? "FLSA federal" : "Korea 2026"}`;
+  const nShort = shortfallCount(r);
+  const country = r.country === "US" ? "US federal FLSA rules" : "Korea 2026 rules";
+
+  $("#result-card").hidden = false;
+  $("#result-hero").dataset.state = short ? "short" : "ok";
+
+  $("#result-eyebrow").textContent = short
+    ? (role === "worker"
+      ? `${nShort} ${nShort === 1 ? "item is" : "items are"} below the legal minimum`
+      : `${nShort} ${nShort === 1 ? "item needs" : "items need"} fixing before payday`)
+    : "All verified items meet the legal minimum";
+
+  $("#result-headline").innerHTML = short
+    ? (role === "worker"
+      ? `You are owed <span class="amount">${money(r.total_shortfall, cur)}</span>`
+      : `Fix <span class="amount">${money(r.total_shortfall, cur)}</span> before payday`)
+    : (role === "worker" ? "Nothing missing" : "Payroll checks out");
+
+  $("#result-summary").textContent = short
+    ? (role === "worker"
+      ? "That is the total across the items we could verify. Open any line to see where the number came from."
+      : "Add this in the next payroll run so the payslip matches the legal minimum for these hours.")
+    : "For the hours and rates we could verify, this payslip meets the rules.";
+
+  $("#stat-paid").textContent = money(r.paid_total, cur);
+  $("#stat-due").textContent = money(r.expected_total, cur);
+  $("#stat-gap").textContent = money(r.total_shortfall, cur);
+  $("#stat-gap").className = "num " + (short ? "neg" : "");
+  $("#result-sub").textContent = `${r.findings.length} checks against ${country}.`;
 
   const wrap = $("#findings");
   wrap.innerHTML = "";
-  r.findings.forEach((f) => {
-    const cls = f.shortfall > 0 ? "short" : f.status === "not_applicable" ? "na" : "ok";
+  const shown = r.findings.filter((f) => f.shortfall > 0 || (f.id === "min_wage" && f.status === "shortfall"));
+  shown.forEach((f) => {
     const div = document.createElement("div");
-    div.className = "finding " + cls;
-    const clause = f.clause ? `<a href="${f.clause.url}" target="_blank" rel="noopener">${escapeHtml(f.clause.ref_en)}</a>` : "";
-    const info = f.id === "min_wage" && f.shortfall > 0;
-    const badge = info ? `<span class="badge warn">rate gap</span>` :
-      `<span class="badge ${f.shortfall > 0 ? "warn" : f.status === "not_applicable" ? "gray" : "ok"}">
-         ${f.shortfall > 0 ? money(f.shortfall, cur) + " short" : f.status === "not_applicable" ? "n/a" : f.status === "warn" ? "check" : "ok"}
-       </span>`;
+    div.className = "finding " + (f.shortfall > 0 ? "short" : "ok");
+    const clause = f.clause
+      ? `<a href="${f.clause.url}" target="_blank" rel="noopener">${clean(f.clause.ref_en)}</a>`
+      : "";
+    const badge = f.id === "min_wage"
+      ? `<span class="badge warn">rate below the floor</span>`
+      : `<span class="badge warn">${money(f.shortfall, cur)} short</span>`;
     div.innerHTML = `
       <div class="finding-head">
-        <strong>${escapeHtml(f.title_en)} <span class="ko">${escapeHtml(f.title)}</span></strong>
+        <strong>${clean(f.title_en)} <span class="ko">${clean(f.title)}</span></strong>
         ${badge}
       </div>
-      <div class="nums">
-        <span>expected <b>${money(f.expected, cur)}</b></span>
-        <span>paid <b>${money(f.paid, cur)}</b></span>
-        ${f.shortfall > 0 ? `<span>${info ? "rate gap (already counted below)" : "shortfall"} <b>${money(f.shortfall, cur)}</b></span>` : ""}
-      </div>
-      <div class="formula">${escapeHtml(f.formula)}</div>
+      <p class="why">${whySentence(f, role, cur)}</p>
       <div class="meta">
-        ${(f.evidence_lines || []).map((n) => `<span class="chip" data-line="${n}">line ${n}</span>`).join("")}
-        ${clause}
+        ${(f.evidence_lines || []).map((n) => `<button class="chip" data-line="${n}">Line ${n}</button>`).join("")}
+        ${clause ? `<span>Rule: ${clause}</span>` : ""}
       </div>
-      ${f.note ? `<div class="note">${escapeHtml(f.note)}</div>` : ""}`;
-    div.querySelectorAll(".chip").forEach((c) => {
-      c.onclick = () => {
-        const el = $("#L" + c.dataset.line);
-        if (el) { el.scrollIntoView({ block: "center" }); el.style.outline = "1px solid #34d399"; setTimeout(() => (el.style.outline = ""), 1600); }
-      };
-    });
+      <details>
+        <summary>Show the calculation</summary>
+        <div class="formula">${clean(f.formula)}</div>
+        ${f.note ? `<div class="note">${clean(f.note)}</div>` : ""}
+      </details>`;
     wrap.appendChild(div);
   });
-  $("#letter-body").textContent = state.letter.body;
+  if (!shown.length) {
+    wrap.innerHTML = `<div class="finding ok"><div class="finding-head"><strong>No shortfall on the items we could verify</strong>
+      <span class="badge ok">all clear</span></div>
+      <p class="why">Rates, hours and premiums line up with the rule engine for this payslip.</p></div>`;
+  }
+  $$("#findings [data-line]").forEach((c) => c.onclick = () => flashLine(c.dataset.line));
+
+  const quiet = r.findings.filter((f) => !shown.includes(f));
+  $("#quiet").innerHTML = quiet.map((f) => `
+    <div class="quiet-item"><span>${clean(f.title_en)} <span class="ko">${clean(f.title)}</span></span>
+      <b>${f.status === "not_applicable" ? "not applicable here"
+        : f.status === "unverified" ? "left out, check the slip"
+        : f.status === "warn" ? "check this one"
+        : `${money(f.expected, cur)} checked`}</b></div>`).join("");
+  $("#quiet-wrap").hidden = !quiet.length;
+  $("#quiet-summary").textContent = `Checked and fine (${quiet.filter((f) => f.status === "ok").length})`;
+
   renderLog(state.audit);
+  renderLetter();
 }
 
-function renderLog(log) {
-  const tb = $("#log-body");
-  tb.innerHTML = "";
-  (log.entries || []).forEach((e) => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${e.seq}</td><td>${e.actor}</td><td>${e.action}</td><td>${escapeHtml(e.detail)}</td><td>${e.hash}</td>`;
-    tb.appendChild(tr);
-  });
+/* ------------------------------------------------------------ letter ---- */
+function renderLetter() {
+  const short = state.result && state.result.total_shortfall > 0;
+  $("#letter-card").hidden = !state.result || !short;
+  if (!short) return;
+  $$(".letter-actions").forEach((el) => (el.style.display = "flex"));
+  $("#letter-polish").textContent = "";
+  if (!state.letter) return;
+  $("#letter-title").textContent = ROLE_TEXT[state.role].letterTitle;
+  $("#letter-subject").innerHTML = `Subject: <b>${clean(state.letter.subject)}</b>`;
+  $("#letter-body").textContent = plain(state.letter.body);
 }
 
-/* ---------------------------------------------------------------- letter */
-async function toggleTone() {
-  state.tone = state.tone === "polite" ? "firm" : "polite";
-  $("#tone-btn").textContent = `Tone: ${state.tone}`;
-  const data = await api("/api/letter", {
-    transcript: state.transcript, extraction: state.extraction, options: options(), tone: state.tone,
-  });
-  if (data.status === "ok") { state.letter = data.letter; $("#letter-body").textContent = data.letter.body; }
+async function refreshLetter() {
+  if (!state.extraction || !state.result) return;
+  try {
+    const data = await api("/api/letter", {
+      transcript: state.transcript, extraction: state.extraction, options: options(),
+      tone: state.tone, role: state.role, user_confirmed: true,
+    });
+    if (data.status === "ok") { state.letter = data.letter; renderLetter(); }
+  } catch (e) {
+    $("#letter-polish").textContent = e.message;
+  }
+}
+
+function setTone(tone) {
+  state.tone = tone;
+  $$(".tone-switch button").forEach((b) => b.classList.toggle("active", b.dataset.tone === tone));
+  refreshLetter();
 }
 
 async function polishLetter() {
-  if (state.busy) return;
+  if (state.busy || !state.result) return;
   state.busy = true;
-  $("#letter-polish").textContent = "AI가 문장을 다듬는 중… 숫자가 하나라도 바뀌면 초안을 유지합니다.";
+  $("#letter-polish").textContent = "Rewriting the note. Any new number cancels the rewrite and keeps the draft.";
   try {
     const data = await api("/api/letter", {
-      transcript: state.transcript, extraction: state.extraction, options: options(), tone: state.tone, polish: true,
+      transcript: state.transcript, extraction: state.extraction, options: options(),
+      tone: state.tone, role: state.role, polish: true, user_confirmed: true,
     });
     if (data.polish) {
       $("#letter-polish").textContent = data.polish.ok
-        ? "AI 다듬기 적용 — 숫자 검사를 통과했습니다."
-        : `AI 문장이 허용되지 않은 숫자(${(data.polish.bad_numbers || []).join(", ") || "?"})를 만들어 초안을 유지했습니다.`;
-      if (data.polish.ok) $("#letter-body").textContent = data.letter.body;
+        ? "Rewritten. Every number still comes from the calculation."
+        : `The rewrite introduced a number that is not in the result (${(data.polish.bad_numbers || []).join(", ") || "?"}), so the draft stayed.`;
+      if (data.polish.ok) { state.letter = data.letter; $("#letter-body").textContent = plain(data.letter.body); }
     }
   } catch (e) {
     $("#letter-polish").textContent = e.message;
   } finally { state.busy = false; }
 }
 
-/* --------------------------------------------------------------- redteam */
+function renderLog(log) {
+  const tb = $("#log-body");
+  tb.innerHTML = "";
+  ((log && log.entries) || []).forEach((e) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${e.seq}</td><td>${clean(e.actor)}</td><td>${clean(e.action)}</td><td>${clean(e.detail)}</td><td>${e.hash}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+/* ----------------------------------------------------------- red team --- */
 async function runRedTeam() {
-  if (!state.extraction) return;
-  if (state.busy) return;
+  if (!state.extraction || state.busy) return;
   state.busy = true;
   $("#redteam-btn").disabled = true;
-  $("#redteam-out").innerHTML = `<div class="status busy"><span class="spin"></span>세 가지 거짓 값을 주입하고 검증기를 다시 돌리는 중…</div>`;
+  $("#redteam-out").innerHTML = `<div class="status busy"><span class="spin"></span>Injecting four fake values and running the verifier again…</div>`;
   try {
     const data = await api("/api/redteam", {
       transcript: state.transcript, extraction: state.extraction, options: options(),
     });
     const rep = data.report;
-    const out = $("#redteam-out");
-    out.innerHTML = `
+    $("#redteam-out").innerHTML = `
       <div class="rt-grid">
         <div>
-          <h3>Injected by the red team <span class="ko">주입한 오류</span></h3>
-          ${rep.faults.map((f) => `<div class="rt-item">${escapeHtml(f.en)}<br><code>${escapeHtml(f.injected_value)}</code></div>`).join("")}
+          <h3>Faults injected <span class="ko">주입한 오류</span></h3>
+          ${rep.faults.map((f) => `<div class="rt-item">${clean(f.en)}<br><code>${clean(f.injected_value)}</code></div>`).join("")}
         </div>
         <div>
           <h3>Caught before calculation <span class="ko">계산 전 차단</span></h3>
           <div class="rt-score">${rep.detected}/${rep.injected} caught</div>
-          <p class="muted small">${escapeHtml(rep.note)}</p>
-          ${(data.dropped || []).map((d) => `<div class="rt-item caught">${escapeHtml(d.where)} · ${escapeHtml(d.status)}<br><code>${escapeHtml(d.reason || "")}</code></div>`).join("")}
+          <p class="muted small">${clean(rep.note)}</p>
+          ${(data.dropped || []).map((d) => `<div class="rt-item caught">${clean(d.where)} / ${clean(d.status)}<br><code>${clean(d.reason || "")}</code></div>`).join("")}
         </div>
       </div>
       <div class="finding ok" style="margin-top:.8rem">
-        <div class="finding-head"><strong>Recalculation after dropping the fabrications</strong>
+        <div class="finding-head"><strong>Recalculation after dropping the fakes</strong>
         <span class="badge ${data.result.total_shortfall > 0 ? "warn" : "ok"}">${money(data.result.total_shortfall, data.result.currency)}</span></div>
-        <div class="note">The same verified values still produce the real shortfall: fabricated ones were dropped, the rest stayed.</div>
+        <p class="why">The same verified values still produce the real shortfall. The fake ones were dropped, the rest stayed.</p>
       </div>`;
     renderLog(data.audit);
   } catch (e) {
-    $("#redteam-out").innerHTML = `<div class="status error">${e.message}</div>`;
+    $("#redteam-out").innerHTML = `<div class="status error">${escapeHtml(e.message)}</div>`;
   } finally {
     state.busy = false;
     $("#redteam-btn").disabled = false;
   }
 }
 
-/* ----------------------------------------------------------------- tests */
+/* -------------------------------------------------------------- tests --- */
 async function runTests() {
   if (state.busy) return;
   state.busy = true;
@@ -398,25 +562,25 @@ async function runTests() {
           <tr><td>Extraction accuracy (84 value fields)</td><td class="n">${ev.fields_correct}/${ev.fields_total} = ${(ev.extraction_accuracy * 100).toFixed(1)}%</td></tr>
           <tr><td>Evidence match rate (${ev.evidence_checked} quotes checked)</td><td class="n">${(ev.evidence_match_rate * 100).toFixed(1)}%</td></tr>
           <tr><td>Shortfall verdict agreement</td><td class="n">${ev.shortfall_documents}/${ev.documents} = ${(ev.shortfall_agreement * 100).toFixed(0)}%</td></tr>
-          <tr><td>Model</td><td class="n">${escapeHtml(data.evals.model || "")}</td></tr>
-          <tr><td>Run at</td><td class="n">${escapeHtml(data.evals.run_at || "")}</td></tr>
+          <tr><td>Model</td><td class="n">${clean(data.evals.model || "")}</td></tr>
+          <tr><td>Run at</td><td class="n">${clean(data.evals.run_at || "")}</td></tr>
         </tbody>
       </table>` : "";
     $("#test-out").innerHTML = `
       <div class="test-grid">
-        ${data.groups.map((g) => `<div class="test-pill"><b>${g.passed}/${g.total}</b> ${g.group}</div>`).join("")}
+        ${data.groups.map((g) => `<div class="test-pill"><b>${g.passed}/${g.total}</b> ${clean(g.group)}</div>`).join("")}
         <div class="test-pill"><b>${data.ok ? "all green" : "FAILING"}</b> ${data.passed}/${data.total} checks</div>
       </div>
       ${evals}
       <details class="log"><summary>${data.total} checks, ${failed.length} failing</summary>
-        <div class="test-list">${data.checks.map((c) => `<div class="${c.ok ? "" : "fail"}">${c.ok ? "✓" : "✗"} [${c.group}] ${escapeHtml(c.name)}${c.detail ? " — " + escapeHtml(c.detail) : ""}</div>`).join("")}</div>
+        <div class="test-list">${data.checks.map((c) => `<div class="${c.ok ? "" : "fail"}">${c.ok ? "✓" : "✗"} [${clean(c.group)}] ${clean(c.name)}${c.detail ? ", " + clean(c.detail) : ""}</div>`).join("")}</div>
       </details>`;
   } catch (e) {
-    $("#test-out").innerHTML = `<div class="status error">${e.message}</div>`;
+    $("#test-out").innerHTML = `<div class="status error">${escapeHtml(e.message)}</div>`;
   } finally { state.busy = false; }
 }
 
-/* ------------------------------------------------------------------ init */
+/* --------------------------------------------------------------- init --- */
 function setCountry(c) {
   state.country = c;
   $$(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.country === c));
@@ -446,33 +610,28 @@ function imageResize(file) {
 }
 
 function wire() {
+  $$(".role-card").forEach((b) => (b.onclick = () => setRole(b.dataset.role)));
   $$(".seg-btn").forEach((b) => (b.onclick = () => setCountry(b.dataset.country)));
   $$(".tab").forEach((t) => (t.onclick = () => {
     $$(".tab").forEach((x) => x.classList.toggle("active", x === t));
     $$(".panel").forEach((p) => p.classList.toggle("active", p.dataset.panel === t.dataset.tab));
   }));
-  $("#extract-text").onclick = () => {
-    const text = $("#text-input").value.trim();
-    if (!text) { setStatus("먼저 명세서 텍스트를 붙여 넣어 주세요.", "error"); return; }
-    extract({ mode: "text", text });
-  };
+  $("#extract-text").onclick = () => extract({ mode: "text", text: $("#text-input").value.trim() });
   $("#file").onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     state.imageData = await imageResize(file);
-    state.imageMime = "image/jpeg";
     const prev = $("#preview");
     prev.src = state.imageData; prev.hidden = false;
     $("#extract-image").disabled = false;
   };
   $("#extract-image").onclick = () => {
-    const data = state.imageData;
-    if (!data) return;
-    extract({ mode: "image", image_base64: data.split(",")[1], mime: "image/jpeg" });
+    if (!state.imageData) return;
+    extract({ mode: "image", image_base64: state.imageData.split(",")[1], mime: "image/jpeg" });
   };
   $("#photo-sample-btn").onclick = async () => {
     const res = await fetch("/samples/kr_underpaid.png");
-    if (!res.ok) { setStatus("샘플 이미지를 찾지 못했습니다.", "error"); return; }
+    if (!res.ok) { setStatus("The sample image did not load.", "error"); return; }
     const blob = await res.blob();
     state.imageData = await imageResize(new File([blob], "sample.png", { type: "image/png" }));
     $$(".tab").forEach((x) => x.classList.toggle("active", x.dataset.tab === "photo"));
@@ -491,21 +650,24 @@ function wire() {
   $("#confirm-btn").onclick = confirmTable;
   $("#redteam-btn").onclick = runRedTeam;
   $("#test-btn").onclick = runTests;
+  $$(".tone-switch button").forEach((b) => (b.onclick = () => setTone(b.dataset.tone)));
   $("#copy-btn").onclick = async () => {
+    const text = `${$("#letter-subject").textContent}\n\n${$("#letter-body").textContent}`.trim();
     try {
-      await navigator.clipboard.writeText($("#letter-body").textContent);
-      $("#copy-btn").textContent = "Copied ✓";
-      setTimeout(() => ($("#copy-btn").textContent = "Copy"), 1600);
+      await navigator.clipboard.writeText(text);
+      const btn = $("#copy-btn");
+      btn.textContent = "Copied ✓";
+      setTimeout(() => (btn.textContent = "Copy"), 1600);
     } catch { /* clipboard blocked */ }
   };
-  $("#tone-btn").onclick = toggleTone;
   $("#polish-btn").onclick = polishLetter;
+  $$('a[href="#judges"]').forEach((a) => a.addEventListener("click", () => { $("#judges-details").open = true; }));
 }
 
 async function boot() {
   wire();
   loadSamples();
-  runTests();               // fills the test badge on load
+  runTests();
   try {
     const health = await api("/api/health");
     $("#gh-link").href = health.repo || "#";

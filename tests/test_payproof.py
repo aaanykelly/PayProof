@@ -261,6 +261,22 @@ def test_letter_numbers_come_from_result():
     assert text["total"] == result["total_shortfall"]
 
 
+def test_employer_letter_speaks_to_the_employee():
+    result = audit("kr_underpaid")
+    worker = rules.letter(samples.TRUTH["kr_underpaid"], result)
+    employer = rules.letter(samples.TRUTH["kr_underpaid"], result, role="employer")
+    assert employer["role"] == "employer" and worker["role"] == "worker"
+    assert employer["body"] != worker["body"]
+    assert "수정 안내" in employer["subject"] and "265,162" in employer["body"]
+    assert employer["numbers"] == worker["numbers"]
+
+
+def test_employer_letter_keeps_tone_and_currency():
+    result = audit("us_underpaid")
+    employer = rules.letter(samples.TRUTH["us_underpaid"], result, tone="firm", role="employer")
+    assert "$" in employer["body"] and "$120.00" in employer["body"]
+
+
 # --- audit chain -----------------------------------------------------------
 def test_audit_chain_is_valid():
     log = verify.audit_log([{"actor": "ai", "action": "read", "detail": "x"},
@@ -316,6 +332,19 @@ def test_api_audit_rejects_unverified_input():
                      "hourly": {"value": 13500, "line": 11, "quote": "시급: 10,000원"}}}
     body = client.post("/api/audit", json={"transcript": samples.KR_UNDERPAID, "extraction": ex}).json()
     assert body["status"] == "insufficient" and "hourly" in body["missing"]
+
+
+def test_api_letter_role_switch():
+    from fastapi.testclient import TestClient
+    import index
+    client = TestClient(index.app)
+    payload = {"transcript": samples.KR_UNDERPAID, "extraction": samples.TRUTH["kr_underpaid"],
+               "options": {}, "tone": "polite"}
+    worker = client.post("/api/letter", json=payload).json()
+    employer = client.post("/api/letter", json={**payload, "role": "employer"}).json()
+    assert worker["letter"]["role"] == "worker"
+    assert employer["letter"]["role"] == "employer"
+    assert employer["letter"]["body"] != worker["letter"]["body"]
 
 
 def test_api_redteam():

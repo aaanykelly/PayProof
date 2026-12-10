@@ -51,6 +51,7 @@ class RedTeamIn(BaseModel):
 class LetterIn(AuditIn):
     tone: str = "polite"
     polish: bool = False
+    role: str = "worker"   # worker: note to the employer, employer: notice to the employee
 
 
 @app.get("/api/health")
@@ -168,7 +169,7 @@ def letter(body: LetterIn) -> dict:
                              options=body.options, user_confirmed=body.user_confirmed))
     if out.get("status") != "ok":
         return out
-    letter_obj = rules.letter(verify.strip_demoted(out["extraction"]), out["result"], body.tone)
+    letter_obj = rules.letter(verify.strip_demoted(out["extraction"]), out["result"], body.tone, body.role)
     out["letter"] = letter_obj
     if body.polish:
         allowed = {str(n) for n in letter_obj["numbers"]} | {str(round(f["expected"] or 0)) for f in out["result"]["findings"]}

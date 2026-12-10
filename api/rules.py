@@ -552,8 +552,13 @@ def _verdict(total: float, count: int, country: str) -> dict:
     }
 
 
-def letter(ex: dict, result: dict, tone: str = "polite") -> dict:
-    """Deterministic correction-request letter. Every number comes from `result`."""
+def letter(ex: dict, result: dict, tone: str = "polite", role: str = "worker") -> dict:
+    """Deterministic correction note. Every number comes from `result`.
+
+    role="worker" writes a request to the employer; role="employer" writes a
+    notice to the employee. The amounts are the same in both, because both are
+    read from the same calculation.
+    """
     country = result.get("country", "KR")
     lines_short = [f for f in result["findings"]
                    if f.get("shortfall", 0) > 0 and f.get("id") not in ("min_wage", "deductions")]
@@ -562,7 +567,13 @@ def letter(ex: dict, result: dict, tone: str = "polite") -> dict:
     else:
         money = lambda v: f"{round(v):,}원"  # noqa: E731
 
-    if tone == "firm":
+    employer = role == "employer"
+    if employer:
+        if tone == "firm":
+            opener = "안녕하세요. 급여명세서를 검토한 결과 아래 항목의 수정이 필요해 안내드립니다."
+        else:
+            opener = "안녕하세요. 보내 주신 급여명세서를 확인했습니다. 아래 항목이 법정 기준과 달라 다음 급여에 함께 반영하려고 연락드립니다."
+    elif tone == "firm":
         opener = "안녕하세요. 아래 급여명세서 항목에 대해 법정 기준과의 차액 확인을 요청드립니다."
     else:
         opener = "안녕하세요. 바쁘신 중에 죄송합니다. 급여명세서를 확인하다가 몇 가지 여쭤볼 것이 있어 연락드립니다."
@@ -577,13 +588,23 @@ def letter(ex: dict, result: dict, tone: str = "polite") -> dict:
     for i, f in enumerate(lines_short, 1):
         ev = ", ".join(f"{n}번 줄" for n in sorted(set(f.get("evidence_lines") or [])))
         clause = (f.get("clause") or {}).get("ref", "")
-        body.append(f"{i}. {f['title']}: 법정 기준 계산액은 {money(f['expected'])}, 명세서 기재액은 {money(f['paid'])}입니다"
-                    f" (차액 {money(f['shortfall'])}{', 근거 줄 ' + ev if ev else ''}).")
+        if employer:
+            body.append(f"{i}. {f['title']}: 이번 명세서에는 {money(f['paid'])}으로 적혀 있고, 법정 기준은 "
+                        f"{money(f['expected'])}입니다 (부족액 {money(f['shortfall'])}"
+                        f"{', 근거 줄 ' + ev if ev else ''}).")
+        else:
+            body.append(f"{i}. {f['title']}: 법정 기준 계산액은 {money(f['expected'])}, 명세서 기재액은 {money(f['paid'])}입니다"
+                        f" (차액 {money(f['shortfall'])}{', 근거 줄 ' + ev if ev else ''}).")
         if clause:
             body.append(f"   근거: {clause}")
     total = result["total_shortfall"]
-    body += ["", f"차액 합계는 {money(total)}입니다. 확인해 주시고 다음 급여에 반영해 주시면 감사하겠습니다.",
-             "", "감사합니다."]
-    subject = f"급여명세서 확인 요청드립니다 (차액 {money(total)})"
-    return {"subject": subject, "body": "\n".join(body), "total": total,
+    if employer:
+        body += ["", f"부족액 합계는 {money(total)}입니다. 다음 급여에서 함께 지급하겠습니다. "
+                 "계산 근거가 필요하시면 알려 주세요.", "", "감사합니다."]
+        subject = f"급여명세서 수정 안내 (부족액 {money(total)})"
+    else:
+        body += ["", f"차액 합계는 {money(total)}입니다. 확인해 주시고 다음 급여에 반영해 주시면 감사하겠습니다.",
+                 "", "감사합니다."]
+        subject = f"급여명세서 확인 요청드립니다 (차액 {money(total)})"
+    return {"subject": subject, "body": "\n".join(body), "total": total, "role": role,
             "numbers": [round(f["shortfall"]) for f in lines_short] + [round(total)]}
