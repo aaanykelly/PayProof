@@ -45,8 +45,8 @@ const ROLE_TEXT = {
     resultTitle: "What your payslip should say",
     letterTitle: "Send a fix note",
     letterSub: "A short message to your manager with the numbers above. Send it by text or email.",
-    paidLabel: "Paid on the payslip",
-    gapLabel: "Missing",
+    paidLabel: "Paid",
+    gapLabel: "Shortfall",
   },
   employer: {
     inputTitle: "Start with the payroll you are about to pay",
@@ -139,10 +139,13 @@ async function loadSamples() {
       const btn = document.createElement("button");
       btn.className = "sample";
       btn.innerHTML = `
-        <span class="flag">${s.country === "US" ? "UNITED STATES, FEDERAL" : "KOREA, 2026 RULES"}</span>
+        <span class="sample-top">
+          <span class="flag">${s.country === "US" ? "US FLSA" : "KR 2026"}</span>
+          <span class="stamp ${s.expected === "shortfall" ? "short" : "ok"}">${s.expected === "shortfall" ? "Short" : "OK"}</span>
+        </span>
         <strong>${clean(s.title_en)}</strong>
         <span class="desc">${clean(s.blurb_en)}</span>
-        <span class="tag ${s.expected === "shortfall" ? "short" : "ok"}">${s.expected === "shortfall" ? "Pay looks short" : "Pay looks correct"}</span>`;
+        <span class="sample-foot"><span>Synthetic payslip</span><span class="go">Read →</span></span>`;
       btn.onclick = () => runSample(s.id);
       wrap.appendChild(btn);
     });
@@ -392,7 +395,7 @@ function renderResult() {
   $("#stat-paid").textContent = money(r.paid_total, cur);
   $("#stat-due").textContent = money(r.expected_total, cur);
   $("#stat-gap").textContent = money(r.total_shortfall, cur);
-  $("#stat-gap").className = "num " + (short ? "neg" : "");
+  $("#stat-gap").className = "t-v num" + (short ? " neg" : "");
   $("#result-sub").textContent = `${r.findings.length} checks against ${country}.`;
 
   const wrap = $("#findings");
@@ -666,6 +669,7 @@ function wire() {
 
 async function boot() {
   wire();
+  setRole(state.role);
   loadSamples();
   runTests();
   try {

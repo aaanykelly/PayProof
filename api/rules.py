@@ -586,7 +586,7 @@ def letter(ex: dict, result: dict, tone: str = "polite", role: str = "worker") -
         body.append(f"급여 기간: {per.get('year','')}년 {per.get('month','')}월")
     body.append("")
     for i, f in enumerate(lines_short, 1):
-        ev = ", ".join(f"{n}번 줄" for n in sorted(set(f.get("evidence_lines") or [])))
+        ev = ", ".join(str(n) for n in sorted(set(f.get("evidence_lines") or [])))
         clause = (f.get("clause") or {}).get("ref", "")
         if employer:
             body.append(f"{i}. {f['title']}: 이번 명세서에는 {money(f['paid'])}으로 적혀 있고, 법정 기준은 "

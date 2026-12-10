@@ -5,73 +5,95 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>PayProof: check your payslip before you get paid</title>
 <meta name="description" content="Upload a payslip and see in 10 seconds whether your pay is short. Every amount is re-calculated against the 2026 Korean minimum wage, weekly holiday allowance and premium rules, and every number shows the line it came from." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/styles.css?v=3" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23059669'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' stroke='%23ffffff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%231C1B18'/%3E%3Cpath d='M7 23h18' stroke='%23F5F1E8' stroke-width='2'/%3E%3Cpath d='M9 9h14M9 14h9' stroke='%23F5F1E8' stroke-width='2'/%3E%3Cpath d='M20 20l4-4' stroke='%23B91C1C' stroke-width='2'/%3E%3C/svg%3E" />
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#top">
-    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#059669"/><path d="M9 16.5l4.5 4.5L23 11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-    <span>PayProof</span>
-    <span class="brand-sub">급여명세서 확인</span>
-  </a>
-  <nav>
-    <a href="#judges">How it works and tests</a>
-    <a id="gh-link" class="btn ghost small" href="#" target="_blank" rel="noopener">GitHub</a>
-  </nav>
+<header class="masthead">
+  <div class="masthead-row">
+    <a class="brand" href="#top">
+      <span class="brand-stamp" aria-hidden="true">P</span>
+      <span class="brand-name">PayProof</span>
+    </a>
+    <p class="masthead-meta">Payslip audit / Korea 2026 minimum wage and US federal FLSA</p>
+    <nav class="masthead-nav">
+      <a href="#judges">How it works and tests</a>
+      <a id="gh-link" href="#" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
 </header>
 
 <main id="top">
   <section class="hero">
-    <p class="eyebrow">For workers, staff and small business owners</p>
-    <h1>Did your payslip <span class="hl">miss anything?</span></h1>
-    <p class="lede">Check your pay in 10 seconds, or double-check payroll before payday.</p>
-    <p class="lede ko">급여명세서를 올리면 2026년 근로기준법 기준으로 다시 계산해 드립니다.</p>
-    <ul class="hero-points">
-      <li><span class="tick" aria-hidden="true">✓</span> AI reads the slip. Code re-calculates every amount.</li>
-      <li><span class="tick" aria-hidden="true">✓</span> Free, no sign up, synthetic samples only.</li>
-    </ul>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">Korea 2026 rules and US federal FLSA</p>
+        <h1>Did your payslip <em>miss anything?</em></h1>
+        <p class="standfirst">AI reads the slip. Code re-calculates every amount against the statute, and every figure keeps a copy of the line it came from.</p>
+        <p class="standfirst ko">급여명세서를 올리면 2026년 근로기준법 기준으로 다시 계산해 드립니다. 계산은 모델이 아니라 코드가 합니다.</p>
+      </div>
 
-    <div class="role-pick">
-      <p>Who is checking?</p>
-      <div class="role-grid" role="group" aria-label="Who is checking">
-        <button class="role-card" data-role="worker" aria-pressed="true">
-          <span class="role-icon" aria-hidden="true">🧾</span>
-          <span>
-            <span class="role-title">I am a worker</span>
-            <span class="role-sub">Check my payslip and see what is missing</span>
-          </span>
-        </button>
-        <button class="role-card" data-role="employer" aria-pressed="false">
-          <span class="role-icon" aria-hidden="true">🏪</span>
-          <span>
-            <span class="role-title">I am an employer</span>
-            <span class="role-sub">Verify payroll before I pay my staff</span>
-          </span>
-        </button>
+      <aside class="role-pick">
+        <p class="field-label">Who is checking</p>
+        <div class="role-grid" role="group" aria-label="Who is checking">
+          <button class="role-card" data-role="worker" aria-pressed="true">
+            <span class="role-box" aria-hidden="true"></span>
+            <span class="role-text">
+              <span class="role-title">Worker</span>
+              <span class="role-sub">Check my payslip and see what is missing</span>
+            </span>
+          </button>
+          <button class="role-card" data-role="employer" aria-pressed="false">
+            <span class="role-box" aria-hidden="true"></span>
+            <span class="role-text">
+              <span class="role-title">Employer</span>
+              <span class="role-sub">Verify payroll before I pay my staff</span>
+            </span>
+          </button>
+        </div>
+        <p class="role-note">Free, no sign up. Synthetic payslips only, safe to show on camera.</p>
+      </aside>
+    </div>
+
+    <div class="hero-ledger">
+      <div class="ledger-cell">
+        <span class="ledger-k">Reads</span>
+        <p>A payslip photo, pasted text, or one of the sample slips</p>
+      </div>
+      <div class="ledger-cell">
+        <span class="ledger-k">Checks</span>
+        <p>Hourly floor, weekly holiday allowance, overtime, night and holiday premiums</p>
+      </div>
+      <div class="ledger-cell">
+        <span class="ledger-k">Returns</span>
+        <p>The shortfall per item with its source line, and a correction note you can send</p>
       </div>
     </div>
   </section>
 
-  <div class="flowbar">
+  <nav class="stepbar" aria-label="Steps">
     <ol class="steps" id="steps">
-      <li data-step="1" class="active"><span class="n">1</span><span class="lbl">Upload or paste your payslip</span></li>
-      <li data-step="2"><span class="n">2</span><span class="lbl">Review what we found</span></li>
-      <li data-step="3"><span class="n">3</span><span class="lbl">See what is missing and send a fix note</span></li>
+      <li data-step="1" class="active"><span class="n">01</span><span class="lbl">Upload or paste your payslip</span></li>
+      <li data-step="2"><span class="n">02</span><span class="lbl">Review what we found</span></li>
+      <li data-step="3"><span class="n">03</span><span class="lbl">See what is missing and send a fix note</span></li>
     </ol>
-  </div>
+  </nav>
 
-  <section class="card" id="input-card">
-    <div class="card-head">
-      <div>
-        <h2><span class="step-tag">Step 1</span> <span id="input-title">Start with a payslip</span></h2>
-        <p id="input-sub">Pick a sample, paste the text or add a photo. Nothing is calculated until you check what we found.</p>
+  <section class="sheet" id="input-card">
+    <div class="sheet-head">
+      <div class="sheet-title">
+        <p class="doc-label">Step 01 / 명세서 입력</p>
+        <h2 id="input-title">Start with a payslip</h2>
       </div>
       <div class="seg" role="group" aria-label="Rule set">
         <button class="seg-btn active" data-country="KR">Korea 2026</button>
         <button class="seg-btn" data-country="US">US federal</button>
       </div>
     </div>
+    <p class="sheet-sub" id="input-sub">Pick a sample, paste the text or add a photo. Nothing is calculated until you check what we found.</p>
 
     <div class="tabs" role="tablist">
       <button class="tab active" data-tab="sample">Try a sample <span class="ko">샘플</span></button>
@@ -101,8 +123,8 @@
     <div class="panel" data-panel="photo">
       <label class="drop" id="drop">
         <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
-        <span class="drop-icon" aria-hidden="true">📷</span>
-        <span><strong>Drop a payslip photo</strong> or click to choose one</span>
+        <span class="drop-label">Photo input</span>
+        <span class="drop-main">Drop a payslip photo here, or click to choose one</span>
         <span class="muted small">jpg, png or webp. Resized in your browser to 1400px.</span>
         <img id="preview" alt="" hidden />
       </label>
@@ -120,24 +142,33 @@
     <div class="status" id="status" hidden></div>
   </section>
 
-  <section class="card" id="read-card" hidden>
-    <div class="card-head">
-      <div>
-        <h2><span class="step-tag">Step 2</span> <span id="read-title">Review what we found</span></h2>
-        <p id="read-sub">Every value shows the line it came from. If a quote does not sit on that line, we leave the value out instead of guessing. Change anything that looks wrong, then continue.</p>
+  <section class="sheet" id="read-card" hidden>
+    <div class="sheet-head">
+      <div class="sheet-title">
+        <p class="doc-label">Step 02 / 읽어 낸 값 확인</p>
+        <h2 id="read-title">Review what we found</h2>
       </div>
       <span class="badge blue" id="verify-badge">—</span>
     </div>
+    <p class="sheet-sub" id="read-sub">Every value shows the line it came from. If a quote does not sit on that line, we leave the value out instead of guessing. Change anything that looks wrong, then continue.</p>
+
     <div class="split">
-      <div class="panel-box">
-        <h3>Your payslip <span class="ko">명세서 원문</span> <span class="muted small" id="transcript-meta"></span></h3>
+      <div class="slip">
+        <div class="slip-head">
+          <h3>Your payslip <span class="ko">명세서 원문</span></h3>
+          <span class="mono-note" id="transcript-meta"></span>
+        </div>
         <ol class="transcript" id="transcript"></ol>
       </div>
-      <div class="panel-box">
-        <h3>What we found <span class="ko">읽어 낸 값</span></h3>
-        <table class="fields" id="field-table"><tbody></tbody></table>
-        <h3 style="margin-top:.9rem">Pay and deductions <span class="ko">지급과 공제</span></h3>
-        <table class="fields" id="pay-table"><tbody></tbody></table>
+      <div class="ledger">
+        <div class="ledger-block">
+          <h3>What we found <span class="ko">읽어 낸 값</span></h3>
+          <table class="fields" id="field-table"><tbody></tbody></table>
+        </div>
+        <div class="ledger-block">
+          <h3>Pay and deductions <span class="ko">지급과 공제</span></h3>
+          <table class="fields" id="pay-table"><tbody></tbody></table>
+        </div>
         <div class="row end">
           <button class="btn wide" id="confirm-btn">Looks right. Check my pay →</button>
         </div>
@@ -145,29 +176,50 @@
     </div>
   </section>
 
-  <section class="card" id="result-card" hidden>
-    <div class="card-head">
-      <div>
-        <h2><span class="step-tag">Step 3</span> <span id="result-title">The result</span></h2>
-        <p id="result-sub"></p>
+  <section class="sheet" id="result-card" hidden>
+    <div class="sheet-head">
+      <div class="sheet-title">
+        <p class="doc-label">Step 03 / 결과와 정정문</p>
+        <h2 id="result-title">The result</h2>
+      </div>
+    </div>
+    <p class="sheet-sub" id="result-sub"></p>
+
+    <div class="receipt" id="result-hero" data-state="short">
+      <span class="receipt-stamp" aria-hidden="true"></span>
+      <div class="receipt-head">
+        <p class="result-eyebrow" id="result-eyebrow"></p>
+        <h2 class="result-headline" id="result-headline"></h2>
+        <p class="result-summary" id="result-summary"></p>
+      </div>
+      <div class="totals" role="group" aria-label="Totals">
+        <div class="total">
+          <span class="t-k" id="stat-paid-label">Paid</span>
+          <strong class="t-v num" id="stat-paid">—</strong>
+        </div>
+        <div class="total">
+          <span class="t-k" id="stat-due-label">Legal floor</span>
+          <strong class="t-v num" id="stat-due">—</strong>
+        </div>
+        <div class="total is-gap">
+          <span class="t-k" id="stat-gap-label">Shortfall</span>
+          <strong class="t-v num neg" id="stat-gap">—</strong>
+        </div>
       </div>
     </div>
 
-    <div class="result-hero" id="result-hero" data-state="short">
-      <p class="result-eyebrow" id="result-eyebrow"></p>
-      <h2 class="result-headline" id="result-headline"></h2>
-      <p class="result-sub" id="result-summary"></p>
-      <div class="result-stats">
-        <div><span id="stat-paid-label">Paid on the payslip</span><strong class="num" id="stat-paid">—</strong></div>
-        <div><span id="stat-due-label">Legal minimum</span><strong class="num" id="stat-due">—</strong></div>
-        <div><span id="stat-gap-label">Missing</span><strong class="num neg" id="stat-gap">—</strong></div>
-      </div>
+    <div class="audit-title">
+      <span class="doc-label">Audit findings / 감사 결과</span>
+      <span class="muted small">Every amount below comes from the rule engine</span>
     </div>
-
     <div class="findings" id="findings"></div>
     <details class="quiet-list" id="quiet-wrap"><summary id="quiet-summary">Checked and fine</summary><div id="quiet"></div></details>
 
     <div class="letter-card" id="letter-card">
+      <div class="letter-letterhead">
+        <span class="lh-brand">PayProof</span>
+        <span class="lh-meta">Correction notice / 정정 요청</span>
+      </div>
       <div class="letter-head">
         <div>
           <h3 id="letter-title">Send a fix note</h3>
@@ -193,8 +245,12 @@
   <section class="judges" id="judges">
     <details id="judges-details">
       <summary>
-        <h2>For judges and technical verification</h2>
+        <span class="judges-title">
+          <span class="doc-label">Appendix</span>
+          <h2>For judges and technical verification</h2>
+        </span>
         <span class="hint">Red team, self-tests, limits and evaluation metrics</span>
+        <span class="toggle" aria-hidden="true"></span>
       </summary>
       <div class="judges-body">
         <div class="metrics">
@@ -208,7 +264,7 @@
           <h3>How it works</h3>
           <div class="cols">
             <div>
-              <h3 class="muted">What the model does</h3>
+              <h4 class="col-h">What the model does</h4>
               <ul>
                 <li>Turns a photo into numbered lines.</li>
                 <li>Structures values with a line number and a verbatim quote.</li>
@@ -216,7 +272,7 @@
               </ul>
             </div>
             <div>
-              <h3 class="muted">What the code does</h3>
+              <h4 class="col-h">What the code does</h4>
               <ul>
                 <li>Checks every quote against the numbered transcript and drops what does not match.</li>
                 <li>Re-calculates pay with statutory rules. No model output is used as an amount.</li>
